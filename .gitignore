@@ -1,0 +1,19 @@
+# 私有数据 / 凭据永不入库
+data/private/
+data/incoming/
+server/access.json
+*.log
+
+# 原始价格表与客户资料（不随公开版分发）
+*.xlsx
+*.xls
+*.pdf
+*.dwg
+*.png
+*.jpg
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/

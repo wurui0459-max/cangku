@@ -1,0 +1,18 @@
+{
+  "trialEnabled": true,
+  "sessionHours": 8,
+  "sessionEpoch": 1,
+  "users": [
+    {
+      "user": "demo",
+      "label": "公开演示",
+      "salt": "4035e496583c5a8de1ae7f0d470b720a",
+      "hash": "65a911243fcd638785c6f098445fd0ad56b5425574ada0d3f79e9f147673f577e58125b6e2086e534a1d45c24d2e4f471f203fd597b3343becbac5f68e73009e",
+      "enabled": true
+    }
+  ],
+  "admin": {
+    "salt": "",
+    "hash": ""
+  }
+}

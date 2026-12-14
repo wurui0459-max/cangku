@@ -1,0 +1,13 @@
+{
+  "name": "hvac-selection-quote-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "中央空调选型报价工作台（公开演示版，价格为示例数据）",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node tests/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

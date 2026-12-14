@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>需求输入表单 · 方案与报价初稿生成 Agent</title>
+<style>
+  :root {
+    --primary: #0f6e56; --primary-dark: #085041; --blue: #185fa5;
+    --bg: #f6f7f9; --card: #fff; --border: #e5e7eb;
+    --text: #1f2937; --muted: #6b7280; --hint: #9ca3af;
+    --ok-bg: #e8f3ef; --ok-text: #0f6e56;
+    --warn-bg: #fff8e8; --warn-border: #f2dfb0; --warn-text: #78500c;
+    --err-bg: #fcebeb; --err-text: #a32d2d;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:36px 20px 72px; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    font-size:14px; line-height:1.7; }
+  .page { max-width:1080px; margin:0 auto; }
+  header { margin-bottom:24px; }
+  .eyebrow { font-size:11px; letter-spacing:.12em; color:var(--primary); font-weight:500; margin-bottom:8px; }
+  h1 { font-size:24px; font-weight:500; color:#102a43; margin:0 0 8px; }
+  .lead { color:var(--muted); margin:0 0 14px; font-size:14px; }
+  .security { display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--warn-text);
+    background:var(--warn-bg); border:1px solid var(--warn-border); border-radius:6px; padding:6px 12px; }
+  .security i { width:7px; height:7px; border-radius:50%; background:#ba7517; display:inline-block; }
+  .layout { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+  h2 { font-size:15px; font-weight:500; color:#102a43; margin:0 0 4px; padding-left:10px; border-left:3px solid var(--primary); }
+  .sub { font-size:12px; color:var(--hint); margin:0 0 16px; padding-left:13px; }
+  h3 { font-size:13px; font-weight:500; color:#374151; margin:18px 0 10px; }
+  textarea, input[type=text], input[type=number], select {
+    width:100%; padding:9px 11px; border:1px solid #d1d5db; border-radius:7px;
+    font-size:13px; font-family:inherit; color:var(--text); background:#fff; outline:none; }
+  textarea:focus, input:focus, select:focus { border-color:var(--primary); box-shadow:0 0 0 2px rgba(15,110,86,.12); }
+  textarea { resize:vertical; min-height:76px; line-height:1.6; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+  .field.full { grid-column:1 / -1; }
+  label.fl { display:block; font-size:12px; color:var(--muted); margin-bottom:5px; }
+  .req { color:#a32d2d; }
+  .hint { font-size:11px; color:var(--hint); margin-top:4px; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; }
+  .chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; padding:5px 10px;
+    border:1px solid #d1d5db; border-radius:999px; cursor:pointer; color:#4b5563; background:#fff; }
+  .chip:has(input:checked) { border-color:var(--primary); background:var(--ok-bg); color:var(--primary-dark); }
+  .chip input { width:auto; margin:0; accent-color:var(--primary); }
+  .btn { font-family:inherit; font-size:13px; padding:8px 16px; border-radius:7px; cursor:pointer;
+    border:1px solid #d1d5db; background:#fff; color:#374151; transition:.15s; }
+  .btn:hover { border-color:var(--primary); color:var(--primary); }
+  .btn-primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn-primary:hover { background:var(--primary-dark); border-color:var(--primary-dark); color:#fff; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .actions { display:flex; gap:10px; margin-top:14px; align-items:center; flex-wrap:wrap; }
+  pre { margin:0; background:#f8fafc; border:1px solid #e8edf0; border-radius:8px; padding:14px;
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:11.5px; line-height:1.65;
+    color:#334155; overflow-x:auto; max-height:340px; overflow-y:auto; }
+  .check { list-style:none; padding:0; margin:0; }
+  .check li { display:flex; gap:8px; padding:6px 0; font-size:12.5px; border-bottom:1px solid #f1f3f5; }
+  .check li:last-child { border-bottom:none; }
+  .mark { width:15px; height:15px; border-radius:4px; flex:none; font-size:10px; line-height:15px;
+    text-align:center; font-weight:500; }
+  .mark.ok { background:var(--ok-bg); color:var(--ok-text); }
+  .mark.err { background:var(--err-bg); color:var(--err-text); }
+  .metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+  .metric { background:#f7f9fa; border-radius:8px; padding:10px 12px; }
+  .metric span { display:block; font-size:11px; color:var(--muted); }
+  .metric strong { display:block; font-size:18px; font-weight:500; color:#102a43; margin-top:2px; }
+  .metric small { font-size:11px; color:var(--hint); }
+  .steps { list-style:none; padding:0; margin:0; }
+  .steps li { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:6px;
+    font-size:12.5px; color:var(--hint); }
+  .steps li.active { background:#eef4fa; color:var(--blue); }
+  .steps li.done { color:var(--text); }
+  .steps .num { width:20px; height:20px; border-radius:5px; border:1px solid #d1d5db; flex:none;
+    font-size:10px; line-height:18px; text-align:center; }
+  .steps li.active .num { border-color:var(--blue); background:var(--blue); color:#fff; }
+  .steps li.done .num { border-color:var(--primary); background:var(--ok-bg); color:var(--primary); }
+  .steps .kind { margin-left:auto; font-size:10.5px; color:var(--hint); }
+  .output-card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px 18px; margin-top:12px; }
+  .output-card h3 { margin:0 0 8px; color:#102a43; }
+  .demo-flag { font-size:11px; color:var(--warn-text); background:var(--warn-bg); border:1px solid var(--warn-border);
+    border-radius:5px; padding:3px 8px; margin-left:8px; font-weight:400; }
+  .zone-row { display:flex; gap:8px; margin-bottom:6px; align-items:center; }
+  .zone-row input[type=text], .zone-row select.z-name { flex:6 1 0; min-width:0; }
+  .zone-row input[type=number] { flex:4 1 0; width:auto; min-width:0; }
+  .zone-row .del-zone { flex:none; border:none; background:none; color:var(--err-text); cursor:pointer; font-size:15px; padding:0 4px; }
+  .zone-hint { font-size:11px; color:var(--primary); margin-top:6px; }
+  .field-hint { font-size:10.5px; color:var(--hint); margin-top:3px; }
+  .out-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .out-table th, .out-table td { text-align:left; padding:6px 8px; border-bottom:1px solid #eef0f2; }
+  .out-table th { color:var(--muted); font-weight:500; }
+  .confirm { font-size:12.5px; color:#4b5563; }
+  .confirm li { margin-bottom:4px; }
+  footer { margin-top:28px; padding-top:14px; border-top:1px solid var(--border); font-size:11px; color:var(--hint); }
+  @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
+  @media (max-width:560px) { .form-grid { grid-template-columns:1fr; } body { padding:20px 12px 50px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="eyebrow">FDE 作品集 · 需求输入表单页</div>
+  <h1>方案与报价初稿生成 Agent</h1>
+  <p class="lead">第一步不是写模型，是把客户那句含糊的话变成结构化的、可校验的参数。</p>
+  <div class="security"><i></i>本页面所有数据仅在浏览器本地处理，不上传、不留存</div>
+</header>
+
+<div class="layout">
+  <div>
+    <section class="card">
+      <h2>1 · 一句话描述需求</h2>
+      <p class="sub">先解析自然语言，再到下面核对结构化参数——真实场景里这一步由模型完成，但人工要能看懂并修改。</p>
+      <textarea id="nlInput">房本建筑面积120平，套内89平，三室两厅，济南，想要两联供加新风，南北通透，不是顶层</textarea>
+      <div class="actions">
+        <button class="btn btn-primary" id="parseBtn">解析并填入表单</button>
+        <button class="btn" id="clearBtn">清空</button>
+        <span class="hint" id="parseHint"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · 结构化参数</h2>
+      <p class="sub">解析结果可修改。带 <span class="req">*</span> 为必填项，校验不通过无法生成。</p>
+      <div class="form-grid">
+        <div class="field">
+          <label class="fl" for="projectId">项目编号</label>
+          <input type="text" id="projectId" value="">
+        </div>
+        <div class="field">
+          <label class="fl" for="city">城市 <span class="req">*</span></label>
+          <select id="city">
+            <option value="">请选择</option>
+            <option value="济南" selected>济南</option>
+            <option value="北京">北京</option>
+            <option value="哈尔滨">哈尔滨</option>
+            <option value="上海">上海</option>
+            <option value="杭州">杭州</option>
+            <option value="广州">广州</option>
+            <option value="深圳">深圳</option>
+            <option value="成都">成都</option>
+            <option value="西安">西安</option>
+          </select>
+          <div class="hint" id="climateHint">气候区：寒冷地区</div>
+        </div>
+        <div class="field">
+          <label class="fl" for="buildingArea">房本建筑面积（㎡）<span class="req">*</span></label>
+          <input type="number" id="buildingArea" value="120" min="20" max="1000" step="1">
+          <div class="field-hint">房产证上的建筑面积</div>
+        </div>
+        <div class="field">
+          <label class="fl" for="innerArea" id="innerAreaLabel">套内实际制冷面积（㎡）</label>
+          <input type="number" id="innerArea" min="10" max="1000" placeholder="留空则推算">
+          <div class="field-hint">实铺面积，不含公摊；随产品线切换术语</div>
+        </div>
+        <div class="field">
+          <label class="fl" for="efficiency">得房率（%）</label>
+          <input type="number" id="efficiency" min="50" max="100" placeholder="留空则按85%">
+          <div class="field-hint">套内÷建筑，一般70–85</div>
+        </div>
+        <div class="field">
+          <label class="fl" for="productLine">产品线 <span class="req">*</span></label>
+          <select id="productLine">
+            <option value="heating">两联供 / 地暖（查表选型）</option>
+            <option value="vrf" selected>多联机 / 中央空调</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="fl" for="projectType">项目类型 <span class="req">*</span></label>
+          <select id="projectType">
+            <option value="平层" selected>平层</option>
+            <option value="跃层">跃层</option>
+            <option value="叠拼">叠拼</option>
+            <option value="别墅">别墅</option>
+            <option value="自建房">自建房</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="fl" for="rooms">室 / 厅</label>
+          <div style="display:flex;gap:8px">
+            <input type="number" id="rooms" value="3" min="1" max="10" placeholder="室">
+            <input type="number" id="halls" value="2" min="0" max="6" placeholder="厅">
+          </div>
+        </div>
+        <div class="field">
+          <label class="fl" for="height">层高（米）<span class="req">*</span></label>
+          <input type="number" id="height" value="2.8" min="2.2" max="6" step="0.1">
+        </div>
+        <div class="field">
+          <label class="fl" for="orientation">朝向 <span class="req">*</span></label>
+          <select id="orientation">
+            <option value="南北通透" selected>南北通透</option>
+            <option value="南">正南</option>
+            <option value="东南">东南</option>
+            <option value="东">东</option>
+            <option value="西">西</option>
+            <option value="北">北</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label class="fl">系统需求（可多选）<span class="req">*</span></label>
+          <div class="chips" id="systemChips">
+            <label class="chip"><input type="checkbox" value="两联供">两联供</label>
+            <label class="chip"><input type="checkbox" value="中央空调" checked>中央空调</label>
+            <label class="chip"><input type="checkbox" value="地暖">地暖</label>
+            <label class="chip"><input type="checkbox" value="新风">新风</label>
+            <label class="chip"><input type="checkbox" value="除湿">除湿</label>
+            <label class="chip"><input type="checkbox" value="智能家居">智能家居</label>
+          </div>
+        </div>
+        <div class="field full">
+          <label class="fl">修正项</label>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" id="topFloor">顶层</label>
+            <label class="chip"><input type="checkbox" id="westSun">西晒</label>
+            <label class="chip"><input type="checkbox" id="bigGlass">大面积玻璃</label>
+          </div>
+        </div>
+        <div class="field full">
+          <label class="fl">各功能区面积（㎡）<span class="req">*</span> — 填了则以合计为准，优先级最高</label>
+          <div id="zoneRows"></div>
+          <button type="button" class="btn" id="addZoneBtn" style="margin-top:2px">+ 添加房间</button>
+          <span class="zone-hint" id="zoneSumHint">合计 0 ㎡</span>
+        </div>
+        <div class="field full">
+          <label class="fl">偏好品牌</label>
+          <div class="chips" id="brandChips">
+            <label class="chip"><input type="checkbox" value="大金">大金</label>
+            <label class="chip"><input type="checkbox" value="AO史密斯">AO 史密斯</label>
+            <label class="chip"><input type="checkbox" value="百朗">百朗新风</label>
+            <label class="chip"><input type="checkbox" value="不限" checked>不限</label>
+          </div>
+        </div>
+        <div class="field full">
+          <label class="fl" for="notes">特殊需求 / 备注</label>
+          <textarea id="notes" style="min-height:56px" placeholder="例如：有老人小孩、需要恒温恒湿、装修已进场……"></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section class="card">
+      <h2>3 · 实时预览</h2>
+      <p class="sub">下面是即将交给后端的结构化输入，改表单会同步更新。</p>
+      <h3>参数校验</h3>
+      <ul class="check" id="checkList"></ul>
+      <h3>负荷预检（确定性内核示意）</h3>
+      <div class="metrics">
+        <div class="metric"><span>估算制冷负荷</span><strong id="coolLoad">—</strong><small>按面积 × 经验系数</small></div>
+        <div class="metric"><span>估算制热负荷</span><strong id="heatLoad">—</strong><small>已计入气候区修正</small></div>
+      </div>
+      <h3>结构化输入 JSON</h3>
+      <pre id="jsonPreview"></pre>
+      <div class="actions">
+        <button class="btn btn-primary" id="generateBtn">生成方案初稿</button>
+        <span class="hint" id="genHint">先完成必填项校验</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="card" id="outputSection" style="display:none">
+  <h2>4 · 生成过程与结果</h2>
+  <p class="sub">下面演示九步流程。真实部署时，绿色步骤由确定性代码执行，蓝色步骤由模型执行，橙色步骤必须人工确认。</p>
+  <ul class="steps" id="stepList"></ul>
+  <div id="resultArea"></div>
+</section>
+
+<footer>冷暖设备好好选 · 需求输入表单页 · 真实产品库示例价参考，安装费按固定单价×台数，须工程师复核</footer>
+
+</div>
+
+<script>
+var CONFIG = { apiEndpoint: '', demoMode: true };
+
+var cityClimate = {
+  '济南':'寒冷地区','北京':'寒冷地区','哈尔滨':'严寒地区','西安':'寒冷地区',
+  '上海':'夏热冬冷地区','杭州':'夏热冬冷地区','成都':'夏热冬冷地区',
+  '广州':'夏热冬暖地区','深圳':'夏热冬暖地区'
+};
+var climateHeatFactor = {'严寒地区':1.30,'寒冷地区':1.15,'夏热冬冷地区':1.00,'夏热冬暖地区':0.85};
+// 类型系数：平层基准1.00；跃层/叠拼/自建房为经验估值，待校准。与工作台页一致
+var typeFactor = {'平层':1.00,'跃层':1.05,'叠拼':1.10,'别墅':1.20,'自建房':1.10};
+// 安装费/辅材费率（与工作台页一致，吴哥定义）：固定单价×台数；此处展示「安装费含辅材」合并价
+// 多联机只算室内机（外机不计）；两联供外机也算一台（台数=室内机+室外机）
+var INSTALL_RATES = {
+  vrf: { ping: { install: 850, aux: 750 }, other: { install: 1000, aux: 1000 } },
+  heating: { ping: { install: 1000, aux: 1000 }, other: { install: 1250, aux: 1150 } }
+};
+function installRate(line, type) { var r = INSTALL_RATES[line] || INSTALL_RATES.vrf; return type === '平层' ? r.ping : r.other; }
+function installMerged(line, type) { var r = installRate(line, type); return r.install + r.aux; }
+// 温湿平衡机三管连接辅材加价（吴哥 2026-12-11）：每台 +¥300，归辅材项。需求页不提供型号下拉、不逐台报价，此处仅声明同源常量；逐台加价在 03 报价台 calcInstall 中计入。
+var HUMID_AUX_PER_UNIT = 300;
+var cnNum = {'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+
+// 面积口径术语随产品线切换（吴哥定义 2026-12-03）：多联机/中央空调→制冷面积；两联供/地暖→采暖面积
+function areaword(line){return line==='vrf'?'制冷':'采暖';}
+// 面积口径：单一「套内实际面积」；选型规则脱敏内联（与工作台页保持一致）
+var AREA_CONVERSION={buildingToTinnerDefault:0.85};
+var CITY_ZONE={'上海':'SH','苏州':'SH','杭州':'SH','南京':'NS','无锡':'NS','常州':'NS','徐州':'XZ','连云港':'XZ','济南':'SD','青岛':'SD','烟台':'SD','潍坊':'SD'};
+var ZONE_NAME={SH:'上海/苏浙',NS:'南京/苏北皖',XZ:'徐州/连云港',SD:'山东'};
+var HEAT_SELECT={
+  SH:{4:70,5:89,6:99,7:127,8:141,9:152,10:177,11:194,12:214,14:222,16:258,18:325,20:342,22:343},
+  NS:{4:69,5:88,6:99,7:126,8:141,9:151,10:176,11:193,12:213,14:218,16:253,18:320,20:337,22:337},
+  XZ:{4:69,5:89,6:99,7:127,8:142,9:152,10:177,11:195,12:215,14:218,16:253,18:313,20:337,22:338},
+  SD:{4:69,5:89,6:99,7:126,8:141,9:152,10:176,11:194,12:214,14:216,16:251,18:306,20:335,22:335}
+};
+// 真实产品目录（大金华东2026年5月 示例价，公开演示数据；与工作台页同源）
+var HP_HEATING=[{id:'RBCZQ4BAV',series:'U+',hp:4,phase:'220V',price:15980},{id:'RBCZQ5BBV',series:'U+',hp:5,phase:'220V',price:18080},{id:'RBCZQ6DBV',series:'U+',hp:6,phase:'220V',price:18810},{id:'RBCZQ7DBV',series:'U+',hp:7,phase:'220V',price:21910},{id:'RBCZQ8DBV',series:'U+',hp:8,phase:'220V',price:27760},{id:'RBCZQ7DBY',series:'U+',hp:7,phase:'380V',price:26020},{id:'RBCZQ8DBY',series:'U+',hp:8,phase:'380V',price:28760},{id:'RBCZQ9DBY',series:'U+',hp:9,phase:'380V',price:30130},{id:'RBCZQ10DBY',series:'U+',hp:10,phase:'380V',price:35880},{id:'RBCZQ11DBY',series:'U+',hp:11,phase:'380V',price:37890},{id:'RBCZQ12DBY',series:'U+',hp:12,phase:'380V',price:39440},{id:'RBCZQ14DBY',series:'U+',hp:14,phase:'380V',price:52950},{id:'RBCZQ16DBY',series:'U+',hp:16,phase:'380V',price:59160},{id:'RBCZQ18DBY',series:'U+',hp:18,phase:'380V',price:60710},{id:'RBCZQ20DBY',series:'U+',hp:20,phase:'380V',price:66190},{id:'RBCZQ22DBY',series:'U+',hp:22,phase:'380V',price:70480}];
+var HP_VRF=[{id:'RPCZQ3DAV',series:'P+',hp:3,phase:'220V',price:12390},{id:'RPCZQ4DAV',series:'P+',hp:4,phase:'220V',price:15980},{id:'RPCZQ5DAV',series:'P+',hp:5,phase:'220V',price:18080},{id:'RPCZQ6DV',series:'P+',hp:6,phase:'220V',price:18810},{id:'RPCZQM7DBV',series:'P+',hp:6.5,phase:'220V',price:20270},{id:'RPCZQ7DBV',series:'P+',hp:7,phase:'220V',price:21910},{id:'RPCZQ7DBY',series:'P+',hp:7,phase:'380V',price:26020},{id:'RPCZQ8DBY',series:'P+',hp:8,phase:'380V',price:28760},{id:'RPCZQ9DBY',series:'P+',hp:9,phase:'380V',price:30130},{id:'RPCZQ10DBY',series:'P+',hp:10,phase:'380V',price:35880},{id:'RPCZQ11DBY',series:'P+',hp:11,phase:'380V',price:37890},{id:'RPCZQ12DBY',series:'P+',hp:12,phase:'380V',price:39440},{id:'RPCZQ14DBY',series:'P+',hp:14,phase:'380V',price:52950},{id:'RPCZQ16DBY',series:'P+',hp:16,phase:'380V',price:59160},{id:'RPCZQ18DBY',series:'P+',hp:18,phase:'380V',price:60710},{id:'RPCZQ20DBY',series:'P+',hp:20,phase:'380V',price:66190},{id:'RPCZQ22DBY',series:'P+',hp:22,phase:'380V',price:70480}];
+// 主机：性价比线 B+ 系列室外机（RJSYQ，VRV-B+，新产品样册p107核对·家中产品型录2026.5.27第16页示例价）；全新单相220V
+var HP_B=[{id:'RJSYQ100AAV',series:'B+',cap:100,kw:10.0,hp:4.0,price:10080},{id:'RJSYQ120AAV',series:'B+',cap:120,kw:12.0,hp:4.8,price:11030},{id:'RJSYQ140AAV',series:'B+',cap:140,kw:14.0,hp:5.6,price:11870},{id:'RJSYQ160BAV',series:'B+',cap:155,kw:15.5,hp:6.2,price:13020},{id:'RJSYQ180BAV',series:'B+',cap:180,kw:18.0,hp:7.2,price:20630}];
+// 系列自动匹配（与工作台页一致，吴哥定义）：多联机北方（供暖区）建筑≤160㎡→B+、>160㎡→P+，南方默认P+；两联供建筑≤160㎡→B+、>160㎡→U+
+var NORTH_CITIES=['北京','天津','济南','青岛','烟台','潍坊','哈尔滨','长春','沈阳','西安','郑州','石家庄','太原','徐州','连云港','兰州','银川','乌鲁木齐','呼和浩特','大连'];
+function isNorthCity(city){
+  if(NORTH_CITIES.indexOf(city)>=0)return true;
+  var cl=typeof CITY_CLIMATE!=='undefined'?CITY_CLIMATE[city]:null;
+  return cl==='严寒地区'||cl==='寒冷地区';
+}
+function pickAutoSeries(f){
+  var ba=f.buildingArea||f.area||0;
+  if(f.productLine==='vrf')return isNorthCity(f.city)?(ba<=160?'B':'P'):'P';
+  return ba<=160?'B':'U';
+}
+function seriesName(s){return {B:'VRV-B+系列',P:'VRV-P+系列',U:'VRV-U+系列'}[s]||'';}
+function pickBHeatPump(coolW){
+  var need=coolW/1000*1.1;
+  var list=HP_B.filter(function(p){return p.kw>=need;});
+  return list[0]||HP_B[HP_B.length-1];
+}
+// 多联机外机超配选型（吴哥定义 2026-12-01）：室内机总制冷量 ÷ 超配系数 → 向上取临近大档
+// 系数按室内机台数：≤3台 1.1 / 4-5台 1.25 / ≥6台 1.3
+var VRF_OVER_RATE=[{max:3,rate:1.1},{max:5,rate:1.25},{max:999,rate:1.3}];
+function vrfOverRate(n){for(var i=0;i<VRF_OVER_RATE.length;i++){if(n<=VRF_OVER_RATE[i].max)return VRF_OVER_RATE[i].rate;}return 1.3;}
+function outdoorKw(p){return p.kw!=null?p.kw:p.hp*2.8;}
+function pickVrfOutdoorByIndoor(indoorKw,indoorCount,series){
+  var rate=vrfOverRate(indoorCount),need=indoorKw/rate;
+  var list=(series==='B'?HP_B:HP_VRF).slice().sort(function(a,b){return outdoorKw(a)-outdoorKw(b);});
+  var pick=list.filter(function(p){return outdoorKw(p)>=need-1e-9;})[0]||list[list.length-1];
+  return {unit:pick,rate:rate,need:need,indoorKw:indoorKw,count:indoorCount};
+}
+function pickHydroModule(hp){
+  var list=HYDRO_MODELS.slice().sort(function(a,b){return a.hp-b.hp;});
+  var exact=list.filter(function(p){return p.hp===hp;})[0];
+  if(exact)return exact;
+  var lower=list.filter(function(p){return p.hp<hp;});
+  return lower.length?lower[lower.length-1]:list[0];
+}
+// 室内机示例价：DC自适应超薄风管机（有冷凝水提升泵），按系列+功率档（家中产品型录2026.5.27核对，P+ FPDP-EAP与现价一致）
+var INDOOR_PRICE={U:{1.8:5690,2.2:5730,2.5:5510,2.8:5860,3.2:5730,3.6:5970,4.0:6030,4.5:6080,5.0:6210,5.6:6350,6.3:6460,7.1:6570,8.0:7270,9.0:7500},P:{1.8:5380,2.2:5430,2.5:5490,2.8:5550,3.2:5610,3.6:5660,4.0:5720,4.5:5830,5.0:5910,5.6:6040,6.3:6150,7.1:6270,8.0:6730,9.0:7190},B:{1.8:4960,2.2:5010,2.5:5070,2.8:5130,3.2:null,3.6:5240,4.0:5300,4.5:5360,5.0:5540,5.6:5590,6.3:5710,7.1:5830,8.0:6650,9.0:6870}};
+// 水地暖模块（家中产品型录2026.5.27第1/16页；B+页核对 6HP 型号为 NHNR160BA）
+var HYDRO_MODELS=[{id:'NHNR120AA',hp:4,price:9130},{id:'NHNR140AA',hp:5,price:10040},{id:'NHNR160BA',hp:6,price:10680},{id:'NHNR224AA',hp:8,price:14610},{id:'NHNR280AA',hp:10,price:16980},{id:'NHNR335AA',hp:12,price:18170}];
+// B+ 室内机五个家族（带冷凝水提升泵；家中产品型录2026.5.27第16页 示例价逐档提取，与工作台页一致）
+var INDOOR_B_FAMILIES=[
+ {code:'FFDP',suffix:'EAP',label:'DC自适应超薄风管机（带泵·标准型）',minKw:1.8,price:{1.8:4960,2.2:5010,2.5:5070,2.8:5130,3.2:null,3.6:5240,4.0:5300,4.5:5360,5.0:5540,5.6:5590,6.3:5710,7.1:5830,8.0:6650,9.0:6870}},
+ {code:'FYDAP',suffix:'BAP',label:'3D气流风管式（带泵）',minKw:1.8,price:{1.8:5210,2.2:5270,2.5:5310,2.8:5390,3.2:5440,3.6:5500,4.0:5570,4.5:5620,5.0:5720,5.6:5840,6.3:5930,7.1:6050}},
+ {code:'FYDGP',suffix:'AAAP',label:'炫性3D气流风管式标准型（带泵）',minKw:1.8,price:{1.8:5370,2.2:5510,2.8:5620,3.6:5830,4.0:5810,4.5:5880,5.0:5980,5.6:6090,6.3:6190,7.1:6330}},
+ {code:'FYTP',suffix:'AAAP',label:'超薄吊顶室内机（带泵）',minKw:2.2,price:{1.8:null,2.2:6070,2.8:6170,3.6:6280,4.0:6340,4.5:6390,5.0:6520,5.6:6640,6.3:6760,7.1:6870}},
+ {code:'FJMP',suffix:'AA',label:'自由静压风管式（带泵）',minKw:2.8,price:{1.8:null,2.2:null,2.8:7320,3.6:7440,4.0:7550,4.5:7680,5.0:null,5.6:8050,6.3:8290,7.1:8530}}
+];
+// —— VRV-N+ 系列完整型号（2026-12-11 吴哥提供 xlsx，410 条；示例价=零售价×0.81 后个位归零）——
+// 口径：型号不同、价格各自独立，不覆盖任何 P+ 型号；N+ 表未含新风/两联供地暖/配件。
+// 原表 6 处疑似错误按原样录入并标注于 N_ANOMALIES，未修正。
+var N_OUT=[["RQCZQ3EAVN",3,14660,"220V","3管"],["RQCZQ4EAVN",4,19320,"220V","3管"],["RQCZQ5EAVN",5,20750,"220V","3管"],["RQCZQ6DBVN",6,21390,"220V","3管"],["RQCZQM7DBVN",7,22760,"220V","3管"],["RQCZQ7DBVN",7,25680,"220V","3管"],["RQCZQ8DBVN",8,29560,"220V","3管"],["RQCZQ7DBYN",7,29560,"380V","3管"],["RQCZQ8DBYN",8,30860,"380V","3管"],["RQCZQ9DBYN",9,32160,"380V","3管"],["RQCZQ10DBYN",10,37990,"380V","3管"],["RQCZQ11DBYN",11,39930,"380V","3管"],["RQCZQ12DBYN",12,41880,"380V","3管"],["RQCZQ14DBYN",14,58480,"380V","3管"],["RQCZQ16DBYN",16,64710,"380V","3管"],["RQCZQ18DBYN",18,66120,"380V","3管"],["RQCZQ20DBYN",20,72430,"380V","3管"],["RQCZQ22DBYN",22,78140,"380V","3管"]];
+var N_GROUPS=[["线性3D气流风管式温湿平衡型",[["FQRGP18BAPN",1.8,6600],["FQRGP22BAPN",2.2,6670],["FQRGP25BAPN",2.5,6730],["FQRGP28BAPN",2.8,6800],["FQRGP32BAPN",3.2,6860],["FQRGP36BAPN",3.6,6920],["FQRGP40BAPN",4,6980],["FQRGP45BAPN",4.5,7060],["FQRGP50BAPN",5,7170],["FQRGP56BAPN",5.6,7300],["FQRGP63BAPN",6.3,7410],["FQRGP71BAPN",7.1,7540]]],
+["线性3D气流风管式标准型无泵",[["FQDGP18CAN",1.8,6040],["FQDGP22CAN",2.2,6090],["FQDGP25CAN",2.5,6150],["FQDGP28CAN",2.8,6210],["FQDGP32CAN",3.2,6260],["FQDGP36CAN",3.6,6350],["FQDGP40CAN",4,6410],["FQDGP45CAN",4.5,6470],["FQDGP50CAN",5,6600],["FQDGP56CAN",5.6,6720],["FQDGP63CAN",6.3,6820],["FQDGP71CAN",7.1,6950]]],
+["线性3D气流风管式标准型有泵",[["FJDGP18CAP",1.8,6330],["FJDGP22CAP",2.2,6390],["FJDGP25CAP",2.5,6440],["FJDGP28CAP",2.8,6500],["FJDGP32CAP",3.2,6570],["FJDGP36CAP",3.6,6640],["FJDGP40CAP",4,6710],["FJDGP45CAP",4.5,6770],["FJDGP50CAP",5,6890],["FJDGP56CAP",5.6,7000],["FJDGP63CAP",6.3,7130],["FJDGP71CAP",7.1,7250]]],
+["明装落地式室内机",[["FJLP22AA",2.2,7380],["FJLP28AA",2.8,7520],["FJLP36AA",3.6,7630],["FJLP45AA",4.5,7830],["FJLP56AA",5.6,8140],["FJLP71AA",7.1,8530]]],
+["内藏落地式室内机",[["FJNP22AA",2.2,6810],["FJNP28AA",2.8,6940],["FJNP36AA",3.6,7070],["FJNP45AA",4.5,7190],["FJNP56AA",5.6,7440],["FJNP71AA",7.1,7970]]],
+["Air Mirror灯槽室内机(有泵)",[["FJTMP22CAP",2.2,6800],["FJTMP25CAP",2.5,6860],["FJTMP28CAP",2.8,6940],["FJTMP32CAP",3.2,6990],["FJTMP36CAP",3.6,7050],["FJTMP40CAP",4,7120],["FJTMP45CAP",4.5,7190],["FJTMP50CAP",5,7310],["FJTMP56CAP",5.6,7450],["FJTMP63CAP",6.3,7580],["FJTMP71CAP",7.1,7700]]],
+["DC自适应超薄风管机(标准型)",[["FQDP18EAN",1.8,5410],["FQDP22EAN",2.2,5460],["FQDP25EAN",2.5,5540],["FQDP28EAN",2.8,5630],["FQDP32EAN",3.2,5680],["FQDP36EAN",3.6,5740],["FQDP40EAN",4,5750],["FQDP45EAN",4.5,5820],["FQDP50EAN",5,5980],["FQDP56EAN",5.6,6110],["FQDP63EAN",6.3,6330],["FQDP71EAN",7.1,6400]]],
+["DC自适应超薄风管机大容量型(标准型)",[["FQDP80BAN",8,7170],["FQDP90BAN",9,7420],["FQDP100BAN",10,7830],["FQDP112BAN",11.2,8090]]],
+["DC自适应超薄风管机(有泵型)",[["FQDP18EAPN",1.8,5710],["FQDP22EAPN",2.2,5760],["FQDP25EAPN",2.5,5840],["FQDP28EAPN",2.8,5920],["FQDP32EAPN",3.2,5980],["FQDP36EAPN",3.6,6040],["FQDP40EAPN",4,6050],["FQDP45EAPN",4.5,6130],["FQDP50EAPN",5,6260],["FQDP56EAPN",5.6,6410],["FQDP63EAPN",6.3,6630],["FQDP71EAPN",7.1,6690]]],
+["DC自适应超薄风管机大容量型(有泵型)",[["FQDP80BAPN",8,7460],["FQDP90BAPN",9,7710],["FQDP100BAPN",10,8110],["FQDP112BAPN",11.2,8370],["FQRP18EAPN",1.8,6220],["FQRP22EAPN",2.2,6290]]],
+["超薄风管式温湿平衡型(有泵)",[["FQRP25EAPN",2.5,6360],["FQRP28EAPN",2.8,6420],["FQRP32EAPN",3.2,6480],["FQRP36EAPN",3.6,6550],["FQRP40EAPN",4,6610],["FQRP45EAPN",4.5,6690],["FQRP50EAPN",5,6810],["FQRP56EAPN",5.6,6940],["FQRP63EAPN",6.3,7070],["FQRP71EAPN",7.1,7200]]],
+["3D气流风管式新风净化型(有泵)(不含软接管)",[["FJJGP22ABP",2.2,6690],["FJJGP25ABP",2.5,6740],["FJJGP28ABP",2.8,6810],["FJJGP32ABP",3.2,6880],["FJJGP36ABP",3.6,6940],["FJJGP40ABP",4,6990],["FJJGP45ABP",4.5,7040],["FJJGP50ABP",5,7170],["FJJGP56ABP",5.6,7290],["FJJGP63ABP",6.3,7470],["FJJGP71ABP",7.1,7550]]],
+["超薄风管式新风净化型(有泵)",[["FJJFP22ABP",2.2,6610],["FJJFP25ABP",2.5,6670],["FJJFP28ABP",2.8,6740],["FJJFP32ABP",3.2,6800],["FJJFP36ABP",3.6,6860],["FJJFP40ABP",4,6880],["FJJFP45ABP",4.5,6950],["FJJFP50ABP",5,7100],["FJJFP56ABP",5.6,7230],["FJJFP63ABP",6.3,7440],["FJJFP71ABP",7.1,7500]]],
+["Air Mirror 3D气流风管式黑奢(有泵)(不含软接管)",[["FJDSP18EAP",1.8,6980],["FJDSP22EAP",2.2,7050],["FJDSP25EAP",2.5,7110],["FJDSP28EAP",2.8,7190],["FJDSP32EAP",3.2,7250],["FJDSP36EAP",3.6,7310],["FJDSP40EAP",4,7370],["FJDSP45EAP",4.5,7450],["FJDSP50EAP",5,7560],["FJDSP56EAP",5.6,7690],["FJDSP63EAP",6.3,7800],["FJDSP71EAP",7.1,7940]]],
+["自由静压风管式(有泵)",[["FJMP28AA",2.8,7610],["FJMP36AA",3.6,7730],["FJMP40AA",4,7860],["FJMP45AA",4.5,7980],["FJMP56AA",5.6,8360],["FJMP63AA",6.3,8610],["FJMP71AA",7.1,8870],["FJMP90AA",9,9760],["FJMP112AA",11.2,10370],["FJMP140AA",14,10870],["FJMP160AA",16,11380],["FJDP18BAS",1.8,6160],["FJDP22BAS",2.2,6230]]],
+["双重净菌超薄风管式标准型(有泵)",[["FJDP25BAS",2.5,6290],["FJDP28BAS",2.8,6360],["FJDP32BAS",3.2,6440],["FJDP36BAS",3.6,6490],["FJDP40BAS",4,6500],["FJDP45BAS",4.5,6560],["FJDP50BAS",5,6720],["FJDP56BAS",5.6,6850],["FJDP63BAS",6.3,7050],["FJDP71BAS",7.1,7120]]],
+["3D气流风管式标准型(无泵)(不含软接管)",[["FQDAP18EAN",1.8,5800],["FQDAP22EAN",2.2,5850],["FQDAP25EAN",2.5,5920],["FQDAP28EAN",2.8,5980],["FQDAP32EAN",3.2,6040],["FQDAP36EAN",3.6,6110],["FQDAP40EAN",4,6170],["FQDAP45EAN",4.5,6230],["FQDAP50EAN",5,6360],["FQDAP56EAN",5.6,6480],["FQDAP63EAN",6.3,6580],["FQDAP71EAN",7.1,6720]]],
+["3D气流风管式标准型(有泵)(不含软接管)",[["FJDAP18EAP",1.8,6090],["FJDAP22EAP",2.2,6150],["FJDAP25EAP",2.5,6210],["FJDAP28EAP",2.8,6260],["FJDAP32EAP",3.2,6350],["FJDAP36EAP",3.6,6410],["FJDAP40EAP",4,6470],["FJDAP45EAP",4.5,6520],["FJDAP50EAP",5,6660],["FJDAP56EAP",5.6,6780],["FJDAP63EAP",6.3,6890],["FJDAP71EAP",7.1,7000]]],
+["普通灯槽室内机(有泵)",[["FQTP22CAPN",2.2,6350],["FQTP25CAPN",2.5,6420],["FQTP28CAPN",2.8,6480],["FQTP32CAPN",3.2,6540],["FQTP36CAPN",3.6,6610],["FQTP40CAPN",4,6670],["FQTP45CAPN",4.5,6740],["FQTP50CAPN",5,6860],["FQTP56CAPN",5.6,6990],["FQTP63CAPN",6.3,7120],["FQTP71CAPN",7.1,7250]]],
+["温湿平衡双重净菌风管式(有泵)",[["FJRP18BAS",1.8,6980],["FJRP22BAS",2.2,7040],["FJRP25BAS",2.5,7100],["FJRP28BAS",2.8,7160],["FJRP32BAS",3.2,7230],["FJRP36BAS",3.6,7290],["FJRP40BAS",4,7350],["FJRP45BAS",4.5,7420],["FJRP50BAS",5,7540],["FJRP56BAS",5.6,7670],["FJRP63BAS",6.3,7790],["FJRP71BAS",7.1,7920]]],
+["双重净菌3D气流风管式标准型(无泵)(不含软接管)",[["FJDAP22BAC",2.2,6300],["FJDAP25BAC",2.5,6360],["FJDAP28BAC",2.8,6440],["FJDAP32BAC",3.2,6490],["FJDAP36BAC",3.6,6550],["FJDAP40BAC",4,6610],["FJDAP45BAC",4.5,6690],["FJDAP50BAC",5,6790],["FJDAP56BAC",5.6,6920],["FJDAP63BAC",6.3,7020],["FJDAP71BAC",7.1,7140]]],
+["双重净菌超薄风管式标准型(无泵)",[["FJDP18BAC",1.8,5880],["FJDP22BAC",2.2,5940],["FJDP25BAC",2.5,6000],["FJDP28BAC",2.8,6070],["FJDP32BAC",3.2,6140],["FJDP36BAC",3.6,6210],["FJDP40BAC",4,6220],["FJDP45BAC",4.5,6270],["FJDP50BAC",5,6440],["FJDP56BAC",5.6,6550],["FJDP63BAC",6.3,6770],["FJDP71BAC",7.1,6830]]],
+["Air Mirror 3D气流风管式温湿平衡型(有泵)(不含软接管)",[["FJRSP18EAP",1.8,7330],["FJRSP22EAP",2.2,7410],["FJRSP25EAP",2.5,7470],["FJRSP28EAP",2.8,7540],["FJRSP32EAP",3.2,7600],["FJRSP36EAP",3.6,7670],["FJRSP40EAP",4,7720],["FJRSP45EAP",4.5,7800],["FJRSP50EAP",5,7920],["FJRSP56EAP",5.6,8040],["FJRSP63EAP",6.3,8140],["FJRSP71EAP",7.1,8280]]],
+["3D气流风管式温湿平衡型(有泵)(不含软接管)",[["FQRAP18EAPN",1.8,6360],["FQRAP22EAPN",2.2,6440],["FQRAP25EAPN",2.5,6490],["FQRAP28EAPN",2.8,6560],["FQRAP32EAPN",3.2,6630],["FQRAP36EAPN",3.6,6690],["FQRAP40EAPN",4,6750],["FQRAP45EAPN",4.5,6820],["FQRAP50EAPN",5,6940],["FQRAP56EAPN",5.6,7070],["FQRAP63EAPN",6.3,7170],["FQRAP71EAPN",7.1,7300]]],
+["单向气流嵌入式(有泵)",[["FJEP22AAP",2.2,7390],["FJEP25AAP",2.5,7470],["FJEP28AAP",2.8,7530],["FJEP32AAP",3.2,7600],["FJEP36AAP",3.6,7660],["FJEP40AAP",4,7730],["FJEP45AAP",4.5,7800],["FJEP50AAP",5,8250],["FJEP56AAP",5.6,8390],["FJEP63AAP",6.3,8520],["FJEP71AAP",7.1,8650]]],
+["高耐久厨房用嵌入式（普通型）",[["FJEKP22CA",2.2,5340],["FJEKP32CA",3.2,5540]]],
+["大容量厨房专用室内机标准型",[["FJEKP36CB",3.6,6730],["FJEKP40CB",4,7300],["FJEKP45CB",4.5,7870]]],
+["高耐久厨房用嵌入式（带灯型）",[["FJEKP22BAL",2.2,5880],["FJEKP32BAL",3.2,6080]]],
+["高耐久厨房（黑奢）",[["FJEKSP22CA",2.2,6170],["FJEKSP32CA",3.2,6350]]],
+["大容量厨房专用室内机黑奢型",[["FJEKSP36CB",3.6,7550],["FJEKSP40CB",4,8120],["FJEKSP45CB",4.5,8690]]],
+["卫浴用嵌入式",[["FJEBP22CA",2.2,5730]]],
+["卫浴用嵌入式（带灯型）",[["FJEBP22BAL",2.2,6270]]],
+["衣帽间嵌入式",[["FJECP22CA",2.2,5730]]],
+["衣帽间嵌入式（带灯型）",[["FJECP22BAL",2.2,6270]]],
+["衣帽间嵌入式（黑奢）",[["FJECSP22CA",2.2,6540]]],
+["Air Mirror 3D气流风管式黑奢(无泵)(不含软接管)",[["FJDSP18EA",1.8,6690],["FJDSP22EA",2.2,6740],["FJDSP25EA",2.5,6810],["FJDSP28EA",2.8,6890],["FJDSP32EA",3.2,6950],["FJDSP36EA",3.6,7000],["FJDSP40EA",4,7080],["FJDSP45EA",4.5,7160],["FJDSP50EA",5,7250],["FJDSP56EA",5.6,7390],["FJDSP63EA",6.3,7500],["FJDSP71EA",7.1,7630]]],
+["中静压风管式",[["FQSP22DAN",2.2,5240],["FQSP28DAN",2.8,5400],["FQSP36DAN",3.6,5550],["FQSP45DAN",4.5,5730],["FQSP56DAN",5.6,5880],["FQSP71DAN",7.1,6040],["FQSP80DAN",8,6350],["FQSP90DAN",9,6520],["FQSP100DAN",10,6670],["FQSP112DAN",11.2,6830],["FQSP125DAN",12.5,7140],["FQSP140DAN",14,7310],["FQSP150DAN",15,7470],["FQSP160DAN",16,7620]]],
+["智能感知环绕气流嵌入",[["FJFSP22BA",2.2,7590],["FJFSP28BA",2.8,7710],["FJFSP36BA",3.6,7850],["FJFSP45BA",4.5,7970],["FJFSP56BA",5.6,8310],["FJFSP71BA式",7.1,8570],["FJFSP80BA",8,9210],["FJFSP90BA",9,9470],["FJFSP100BA",10,9850],["FJFSP112BA",11.2,10050],["FJFSP125BA",12.5,10430],["FJFSP140BA",14,10570]]],
+["除甲醛室内机",[["FQDP18EAN-1C",1.8,6090],["FQDP22EAN-1C",2.2,6140],["FQDP25EAN-1C",2.5,6210],["FQDP28EAN-1C",2.8,6310],["FQDP32EAN-1C",3.2,6360],["FQDP36EAN-1C",3.6,6420],["FQDP40EAN-1C",4,6430],["FQDP45EAN-1C",4.5,6500],["FQDP50EAN-1C",5,6720],["FQDP56EAN-1C",5.6,6860],["FQDP63EAN-1C",6.3,7250],["FQDP71EAN-1C",7.1,7330],["FQDP18EAPN-1C",1.8,6390],["FQDP22EAPN-1C",2.2,6440],["FQDP25EAPN-1C",2.5,6520],["FQDP28EAPN-1C",2.8,6600],["FQDP32EAPN-1C",3.2,6650],["FQDP36EAPN-1C",3.6,6710],["FQDP40EAPN-1C",4,6730],["FQDP45EAPN-1C",4.5,6810],["FQDP50EAPN-1C",5,7000],["FQDP56EAPN-1C",5.6,7160],["FQDP63EAPN-1C",6.3,7550],["FQDP71EAPN-1C",7.1,7620]]],
+["除过敏原室内机",[["FQDP18EAN-2C",1.8,5760],["FQDP22EAN-2C",2.2,5820],["FQDP25EAN-2C",2.5,5880],["FQDP28EAN-2C",2.8,5980],["FQDP32EAN-2C",3.2,6040],["FQDP36EAN-2C",3.6,6090],["FQDP40EAN-2C",4,6100],["FQDP45EAN-2C",4.5,6170],["FQDP50EAN-2C",5,6370],["FQDP56EAN-2C",5.6,6510],["FQDP63EAN-2C",6.3,6770],["FQDP71EAN-2C",7.1,6840],["FQDP18EAPN-2C",1.8,6070],["FQDP22EAPN-2C",2.2,6110],["FQDP25EAPN-2C",2.5,6190],["FQDP28EAPN-2C",2.8,6270],["FQDP32EAPN-2C",3.2,6330],["FQDP36EAPN-2C",3.6,6390],["FQDP40EAPN-2C",4,6410],["FQDP45EAPN-2C",4.5,6480],["FQDP50EAPN-2C",5,6650],["FQDP56EAPN-2C",5.6,6810],["FQDP63EAPN-2C",6.3,7070],["FQDP71EAPN-2C",7.1,7130]]],
+["病菌净化室内机",[["FQDP18EAN-3C",1.8,5710],["FQDP22EAN-3C",2.2,5770],["FQDP25EAN-3C",2.5,5840],["FQDP28EAN-3C",2.8,5930],["FQDP32EAN-3C",3.2,5990],["FQDP36EAN-3C",3.6,6050],["FQDP40EAN-3C",4,6050],["FQDP45EAN-3C",4.5,6130],["FQDP50EAN-3C",5,6330],["FQDP56EAN-3C",5.6,6470],["FQDP63EAN-3C",6.3,6730],["FQDP71EAN-3C",7.1,6790],["FQDP18EAPN-3C",1.8,6020],["FQDP22EAPN-3C",2.2,6070],["FQDP25EAPN-3C",2.5,6150],["FQDP28EAPN-3C",2.8,6230],["FQDP32EAPN-3C",3.2,6290],["FQDP36EAPN-3C",3.6,6350],["FQDP40EAPN-3C",4,6360],["FQDP45EAPN-3C",4.5,6440],["FQDP50EAPN-3C",5,6610],["FQDP56EAPN-3C",5.6,6770],["FQDP63EAPN-3C",6.3,7020],["FQDP71EAPN-3C",7.1,7090]]]];
+var N_STD_PRICE={"4":5520,"5":5720,"8":6810,"9":7040,"10":7400,"1.8":5210,"2.2":5260,"2.5":5330,"2.8":5400,"3.2":5460,"3.6":5510,"4.5":5600,"5.6":5850,"6.3":6050,"7.1":6110,"11.2":7640};
+INDOOR_PRICE.N=N_STD_PRICE; // 与报价台同源：N+ 系列功率档价（本页无手动切换，仅保持数据一致）
+var N_ANOMALIES=[{model:"FJFSP71BA式",kind:"model-typo",issue:"型号末尾多一个「式」字，按同组规律应为 FJFSP71BA（已按原文录入，未修改）"},
+{model:"FQRP18EAPN(VRV-N线控)",kind:"group-mislabel",issue:"原表挂在「DC自适应超薄风管机大容量型(有泵型)」下，但型号属超薄风管式温湿平衡型、且为3管（同组107-110为2管），疑组名错标"},
+{model:"FQRP22EAPN(VRV-N线控)",kind:"group-mislabel",issue:"同上，疑应归「超薄风管式温湿平衡型(有泵)」（该组正好缺18/22两档）"},
+{model:"FJDP18BAS(VRV-N线控)",kind:"group-mislabel",issue:"原表挂在「自由静压风管式(有泵)」下，但型号属双重净菌超薄风管式，疑组名错标"},
+{model:"FJDP22BAS(VRV-N线控)",kind:"group-mislabel",issue:"同上，疑应归「双重净菌超薄风管式标准型(有泵)」（该组正好从25档开始，缺18/22）"},
+{model:"FJECSP22CA(VRV-N86线控)",kind:"pipe-questionable",issue:"管型标为2管，但同组卫浴/衣帽间其余4个型号均为3管，疑错填"}];
+function indoorBOrderCode(fam,kw){return fam.code+Math.round(kw*10)+fam.suffix;}
+function indoorBFamily(code){return INDOOR_B_FAMILIES.filter(function(x){return x.code===code;})[0]||INDOOR_B_FAMILIES[0];}
+var INDOOR_SERIES_DEFAULT={heating:'U',vrf:'P'};
+// P+ 2026 真正缺失型号（286条，与报价台同源；需求页不提供型号下拉，仅供一致性引用）
+var P_PLUS_ADDED = function () {
+  'use strict';
+  var META = { source: '大金中央空调VRV-P+系列机器产品型录（11张截图·2026版）',
+    priceColumn: '示例价', unit: '元', extractedAt: '2026-12-07',
+    rule: '系统里已有型号一律不动；前缀相同仅尾缀不同且价同视为已有；只补系统里真正没有的',
+    privacy: 'DEMO - 演示数据，非任何厂家实际报价' };
+  function g(group,pump,rows){return rows.map(function(r){return {group:group,pump:pump,kw:r[0],model:r[1],price:r[2]};});}
+  function flat(){return [].concat.apply([],Array.prototype.slice.call(arguments));}
+  var OUTDOOR = [
+    { hp: 4, model: 'RYCZQ4BAVP', phase: '220V', price: 13330, group: 'P+系列外机（单相220V）', note: '型号存疑（疑为RPCZQ4BAVP），以系统里有的为准，此条仅备查' },
+    { hp: 8, model: 'RPCZQ8DBV', phase: '220V', price: 27760, group: 'P+系列外机（单相220V）' },
+    { hp: 6, model: 'RULQ6BAV', phase: '220V', price: 17440, group: '两管制低静压型室外机（单相220V）' },
+  ];
+  var INDOOR = flat(
+    g('衣帽间防凝露嵌入式标准型','无',[[2.2,'FJECP22CA',5490]]),
+    g('衣帽间防凝露嵌入式LED型（配LED灯面板）','无',[[2.2,'FJECP22BAL',6040]]),
+    g('衣帽间防凝露嵌入式Air Mirror黑睿型','无',[[2.2,'FJECS22CA',6230]]),
+    g('卫浴用嵌入式标准型','无',[[2.2,'FJEBP22CA',5490]]),
+    g('卫浴用嵌入式LED型（配LED灯面板）','无',[[2.2,'FJEBP22BAL',6040]]),
+    g('高耐久厨房用嵌入式标准型','无',[[3.6,'FJEKP36CB',6440]]),
+    g('高耐久厨房用嵌入式（配LED灯面板）','无',[[2.2,'FJEKP22BAL',5700],[3.2,'FJEKP32BAL',5850]]),
+    g('高耐久厨房嵌入Air Mirror黑睿型','无',[[2.2,'FJEKSP22CA',5890]]),
+    g('高耐久大容量厨房嵌入Air Mirror黑睿型','无',[[3.2,'FJEKSP32CA',6050],[3.6,'FJEKSP36CB',7210],[4,'FJEKSP40CB',7810]]),
+    g('超窄吊顶室内机标准型','有',[[2.2,'FPTP22CAP',6070],[2.5,'FPTP25CAP',6130],[2.8,'FPTP28CAP',6170],[3.2,'FPTP32CAP',6230],[3.6,'FPTP36CAP',6280],[4,'FPTP40CAP',6340],[4.5,'FPTP45CAP',6390],[5,'FPTP50CAP',6520],[5.6,'FPTP56CAP',6640],[6.3,'FPTP63CAP',6760],[7.1,'FPTP71CAP',6870]]),
+    g('超窄吊顶室内机Air Mirror黑睿型','有',[[2.2,'FJTMP22CAP',6360],[2.5,'FJTMP25CAP',6410],[2.8,'FJTMP28CAP',6460],[3.2,'FJTMP32CAP',6520],[3.6,'FJTMP36CAP',6570],[4,'FJTMP40CAP',6630],[4.5,'FJTMP45CAP',6680],[5,'FJTMP50CAP',6800],[5.6,'FJTMP56CAP',6930],[6.3,'FJTMP63CAP',7040],[7.1,'FJTMP71CAP',7180]]),
+    g('3D气流风管式温湿平衡Air Mirror黑睿型','有',[[1.8,'FJRSP18EAP',6420],[2.5,'FJRSP25EAP',6550],[2.8,'FJRSP28EAP',6600],[3.2,'FJRSP32EAP',6670],[4,'FJRSP40EAP',6820],[4.5,'FJRSP45EAP',6890],[5,'FJRSP50EAP',6980],[5.6,'FJRSP56EAP',7090],[6.3,'FJRSP63EAP',7190]]),
+    g('温湿平衡双净超窄风管机','有',[[1.8,'FJRP18BAS',5870],[2.2,'FJRP22BAS',5920],[2.5,'FJRP25BAS',5980],[2.8,'FJRP28BAS',6030],[3.2,'FJRP32BAS',6090],[3.6,'FJRP36BAS',6150],[4,'FJRP40BAS',6210],[4.5,'FJRP45BAS',6250],[5,'FJRP50BAS',6380],[5.6,'FJRP56BAS',6480],[6.3,'FJRP63BAS',6610],[7.1,'FJRP71BAS',6730]]),
+
+
+    g('3D气流风管式Air Mirror黑睿型','有',[[1.8,'FJDSP18EAP',6280],[2.2,'FJDSP22EAP',6350],[2.5,'FJDSP25EAP',6420],[2.8,'FJDSP28EAP',6480],[3.2,'FJDSP32EAP',6550],[3.6,'FJDSP36EAP',6610],[4,'FJDSP40EAP',6670],[4.5,'FJDSP45EAP',6740],[5,'FJDSP50EAP',6830],[5.6,'FJDSP56EAP',6960],[6.3,'FJDSP63EAP',7050],[7.1,'FJDSP71EAP',7190],[1.8,'FJDSP18EA',6060],[2.2,'FJDSP22EA',6130],[2.5,'FJDSP25EA',6190],[2.8,'FJDSP28EA',6250],[3.2,'FJDSP32EA',6320],[3.6,'FJDSP36EA',6380],[4,'FJDSP40EA',6440],[4.5,'FJDSP45EA',6500],[5,'FJDSP50EA',6600],[5.6,'FJDSP56EA',6720],[6.3,'FJDSP63EA',6820],[7.1,'FJDSP71EA',6970]]),
+    g('线性3D气流风管式标准型','有',[[1.8,'FJDGP18AAP',5890],[2.2,'FJDGP22AAP',5940],[2.5,'FJDGP25AAP',6000],[2.8,'FJDGP28AAP',6050],[3.2,'FJDGP32AAP',6120],[3.6,'FJDGP36AAP',6170],[4,'FJDGP40AAP',6240],[4.5,'FJDGP45AAP',6300],[5,'FJDGP50AAP',6420],[5.6,'FJDGP56AAP',6520],[6.3,'FJDGP63AAP',6620],[7.1,'FJDGP71AAP',6740],[1.8,'FPDGP18BA',5660],[2.2,'FPDGP22BA',5720],[2.5,'FPDGP25BA',5770],[2.8,'FPDGP28BA',5820],[3.2,'FPDGP32BA',5890],[3.6,'FPDGP36BA',5940],[4,'FPDGP40BA',6020],[4.5,'FPDGP45BA',6070],[5,'FPDGP50BA',6190],[5.6,'FPDGP56BA',6290],[6.3,'FPDGP63BA',6390],[7.1,'FPDGP71BA',6510]]),
+    g('线性3D气流风管式温湿平衡型','有',[[1.8,'FPRGP18AAP',6010],[2.2,'FPRGP22AAP',6050],[2.5,'FPRGP25AAP',6120],[2.8,'FPRGP28AAP',6190],[3.2,'FPRGP32AAP',6240],[3.6,'FPRGP36AAP',6300],[4,'FPRGP40AAP',6370],[4.5,'FPRGP45AAP',6440],[5,'FPRGP50AAP',6550],[5.6,'FPRGP56AAP',6650],[6.3,'FPRGP63AAP',6760],[7.1,'FPRGP71AAP',6870]]),
+    g('3D气流双重净菌风管机','无',[[1.8,'FJDAP18BAC',5660],[2.2,'FJDAP22BAC',5720],[2.5,'FJDAP25BAC',5780],[2.8,'FJDAP28BAC',5830],[3.2,'FJDAP32BAC',5900],[3.6,'FJDAP36BAC',5960],[4,'FJDAP40BAC',6010],[4.5,'FJDAP45BAC',6060],[5,'FJDAP50BAC',6170],[5.6,'FJDAP56BAC',6280],[6.3,'FJDAP63BAC',6380],[7.1,'FJDAP71BAC',6490]]),
+    g('3D气流风管式标准型','有',[[1.8,'FJDAP18EAP',5780],[2.2,'FJDAP22EAP',5840],[2.5,'FJDAP25EAP',5900],[2.8,'FJDAP28EAP',5960],[3.2,'FJDAP32EAP',6020],[3.6,'FJDAP36EAP',6070],[4,'FJDAP40EAP',6140],[4.5,'FJDAP45EAP',6190],[5,'FJDAP50EAP',6300],[5.6,'FJDAP56EAP',6410],[6.3,'FJDAP63EAP',6510],[7.1,'FJDAP71EAP',6620],[1.8,'FPDAP18EA',5550],[2.2,'FPDAP22EA',5610],[2.5,'FPDAP25EA',5660],[2.8,'FPDAP28EA',5720],[3.2,'FPDAP32EA',5790],[3.6,'FPDAP36EA',5840],[4,'FPDAP40EA',5910],[4.5,'FPDAP45EA',5960],[5,'FPDAP50EA',6070],[5.6,'FPDAP56EA',6180],[6.3,'FPDAP63EA',6280],[7.1,'FPDAP71EA',6390]]),
+    g('DC自适应超薄风管机标准型','有',[[1.8,'FPDP18EAP',5380],[2.2,'FPDP22EAP',5430],[2.5,'FPDP25EAP',5490],[2.8,'FPDP28EAP',5550],[3.2,'FPDP32EAP',5610],[3.6,'FPDP36EAP',5660],[4,'FPDP40EAP',5720],[4.5,'FPDP45EAP',5830],[5,'FPDP50EAP',5910],[5.6,'FPDP56EAP',6040],[6.3,'FPDP63EAP',6150],[7.1,'FPDP71EAP',6270],[1.8,'FPDP18EA',5150],[2.2,'FPDP22EA',5200],[2.5,'FPDP25EA',5250],[2.8,'FPDP28EA',5310],[3.2,'FPDP32EA',5380],[3.6,'FPDP36EA',5430],[4,'FPDP40EA',5500],[4.5,'FPDP45EA',5550],[5,'FPDP50EA',5670],[5.6,'FPDP56EA',5780],[6.3,'FPDP63EA',5910],[7.1,'FPDP71EA',6010]]),
+    g('DC自适应超薄风管机大容量','有',[[8,'FPDP80BAP',6960],[9,'FPDP90BAP',7190],[10,'FPDP100BAP',7530],[11.2,'FPDP112BAP',7790],[8,'FPDP80BA',6730],[9,'FPDP90BA',6960],[10,'FPDP100BA',7310],[11.2,'FPDP112BA',7530]]),
+    g('3D气流风管式新风净化型','有',[[2.2,'FJJGP22ABP',6160],[2.5,'FJJGP25ABP',6220],[2.8,'FJJGP28ABP',6280],[3.2,'FJJGP32ABP',6340],[3.6,'FJJGP36ABP',6390],[4,'FJJGP40ABP',6450],[4.5,'FJJGP45ABP',6520],[5,'FJJGP50ABP',6620],[5.6,'FJJGP56ABP',6730],[6.3,'FJJGP63ABP',6830],[7.1,'FJJGP71ABP',6930]]),
+    g('自由静压风管式','有',[[9,'FJMP90AA',9370],[11.2,'FJMP112AA',9940],[14,'FJMP140AA',10400],[16,'FJMP160AA',10880]]),
+    g('超薄风管式新风净化型','有',[[2.2,'FJJFP22ABP',6150],[2.5,'FJJFP25ABP',6210],[2.8,'FJJFP28ABP',6270],[3.2,'FJJFP32ABP',6330],[3.6,'FJJFP36ABP',6380],[4,'FJJFP40ABP',6450],[4.5,'FJJFP45ABP',6490],[5,'FJJFP50ABP',6620],[5.6,'FJJFP56ABP',6730],[6.3,'FJJFP63ABP',6850],[7.1,'FJJFP71ABP',6960]]),
+    g('双重净菌超薄型风管机','有',[[1.8,'FJDP18BAS',5500],[2.2,'FJDP22BAS',5530],[2.5,'FJDP25BAS',5590],[2.8,'FJDP28BAS',5650],[3.2,'FJDP32BAS',5710],[3.6,'FJDP36BAS',5770],[4,'FJDP40BAS',5830],[4.5,'FJDP45BAS',5890],[5,'FJDP50BAS',6010],[5.6,'FJDP56BAS',6140],[6.3,'FJDP63BAS',6250],[7.1,'FJDP71BAS',6370],[1.8,'FJDP18BAC',5250],[2.2,'FJDP22BAC',5300],[2.5,'FJDP25BAC',5360],[2.8,'FJDP28BAC',5420],[3.2,'FJDP32BAC',5480],[3.6,'FJDP36BAC',5530],[4,'FJDP40BAC',5600],[4.5,'FJDP45BAC',5640],[5,'FJDP50BAC',5780],[5.6,'FJDP56BAC',5880],[6.3,'FJDP63BAC',6010],[7.1,'FJDP71BAC',6110]]),
+    g('明装落地式室内机','无',[[2.2,'FJL22AA',7080],[2.8,'FJL28AA',7190],[3.6,'FJL36AA',7290],[4.5,'FJL45AA',7440],[5.6,'FJL56AA',7810],[7.1,'FJL71AA',8120]]),
+    g('内藏落地式室内机','无',[[2.2,'FJNP22AA',6510],[2.8,'FJNP28AA',6660],[3.6,'FJNP36AA',6770],[4.5,'FJNP45AA',6870],[5.6,'FJNP56AA',7130],[7.1,'FJNP71AA',7600]]),
+    g('除去过敏原室内机','有',[[1.8,'FPDP18EAP-2C',5800],[2.2,'FPDP22EAP-2C',5850],[2.5,'FPDP25EAP-2C',5910],[2.8,'FPDP28EAP-2C',5970],[3.2,'FPDP32EAP-2C',6030],[3.6,'FPDP36EAP-2C',6080],[4,'FPDP40EAP-2C',6140],[4.5,'FPDP45EAP-2C',6200],[5,'FPDP50EAP-2C',6380],[5.6,'FPDP56EAP-2C',6510],[6.3,'FPDP63EAP-2C',6680],[7.1,'FPDP71EAP-2C',6800],[1.8,'FPDP18EA-2C',5570],[2.2,'FPDP22EA-2C',5620],[2.5,'FPDP25EA-2C',5670],[2.8,'FPDP28EA-2C',5730],[3.2,'FPDP32EA-2C',5800],[3.6,'FPDP36EA-2C',5850],[4,'FPDP40EA-2C',5920],[4.5,'FPDP45EA-2C',5970],[5,'FPDP50EA-2C',6140],[5.6,'FPDP56EA-2C',6250],[6.3,'FPDP63EA-2C',6430],[7.1,'FPDP71EA-2C',6540]]),
+  );
+  function groupsOf(list){var out=[];list.forEach(function(x){if(out.indexOf(x.group)<0)out.push(x.group);});return out;}
+  return { meta: META, OUTDOOR: OUTDOOR, INDOOR: INDOOR,
+    groups: function(){return groupsOf(INDOOR);},
+    outdoorGroups: function(){return groupsOf(OUTDOOR);} };
+}();
+function indoorName(series,kw,famCode){var s=series.indexOf('+')>=0?series:series+'+';if(s==='B+'&&famCode!==false){var fam=indoorBFamily(famCode||'FFDP');return s+' 室内机 '+indoorBOrderCode(fam,kw)+'（'+fam.label+'）'+kw+'kW';}return s+' 室内机 '+kw+'kW（DC自适应超薄·带冷凝水提升泵）';}
+function hpName(p){return p.series+' 室外机 '+p.id+(p.cap?' '+(p.cap/10).toFixed(1)+'kW（约'+p.hp+'HP）':' '+p.hp+'HP '+p.phase);}
+function defaultHeatPump(hp,line){var list=line==='vrf'?(typeof HP_VRF!=='undefined'?HP_VRF:HP_HEATING):HP_HEATING;var match=list.filter(function(p){return p.hp===hp;});return match.filter(function(p){return p.phase==='380V';})[0]||match[0]||list[list.length-1];}
+// 末端逐区配机规则（与工作台页一致）
+var FAN_TIERS=[1.8,2.2,2.5,2.8,3.2,3.6,4.0,4.5,5.0,5.6,6.3,7.1,8.0,9.0];
+var FAN_BIG_W=7100;
+function pickFanTier(w){for(var i=0;i<FAN_TIERS.length;i++){if(FAN_TIERS[i]*1000>=w-0.5)return FAN_TIERS[i];}return FAN_TIERS[FAN_TIERS.length-1];}
+function isBedroom(name){return /卧|儿童房|老人房|男孩房|女孩房|保姆房/.test(name||'');}
+// 客厅+餐厅连通合并（与工作台页一致）：同时存在客厅与餐厅 → 合并面积后按统一规则配机
+function mergeLivingDining(zones){
+  var out=(zones||[]).slice(),li=-1,di=-1;
+  out.forEach(function(z,i){
+    var n=(z.name||'');
+    // 仅精确「客厅 / 起居室」+「餐厅」合并；避免「会客厅 / 客餐厅 / 餐厅+厨房」被误判连通
+    if((n==='客厅'||n==='起居室')&&li<0)li=i;
+    if(n==='餐厅'&&di<0&&i!==li)di=i;
+  });
+  if(li>=0&&di>=0){
+    out[li]={name:(out[li].name||'客厅')+'+'+(out[di].name||'餐厅')+'（连通合并）',area:Math.round((out[li].area+out[di].area)*10)/10};
+    out.splice(di,1);
+  }
+  return out;
+}
+// 逐区选型单位负荷（吴哥定义 2026-12-03）：基准 180W/㎡；顶层+20、西晒+10、大面积玻璃+15，可叠加
+// b 为 building 对象（top_floor / west_sun / large_glazing），只作用于末端逐区配机选型
+function zoneWPerSqm(b){return 180+(b&&b.top_floor?20:0)+(b&&b.west_sun?10:0)+(b&&b.large_glazing?15:0);}
+function planZoneUnits(zones,line,wPerSqm){
+  var defSeries=INDOOR_SERIES_DEFAULT[line||'heating']||'U';
+  var per=wPerSqm||180;
+  return mergeLivingDining(zones).filter(function(z){return z.area>0;}).map(function(z){
+    var w=z.area*per,units=[],reason='';
+    function mk(kw,role){var isB=defSeries==='B';return {kw:kw,series:defSeries,qty:1,price:(INDOOR_PRICE[defSeries]||INDOOR_PRICE.U)[kw],role:role,name:indoorName(defSeries,kw,isB?'FFDP':false)};}
+    if(z.area<=45){var kw=pickFanTier(w);units.push(mk(kw,'单台'));reason=z.area+'㎡×'+per+'='+w+'W → 1台 '+kw+'kW（向上取档）';}
+    else{var rest=w-FAN_BIG_W,small=pickFanTier(rest);units.push(mk(FAN_BIG_W/1000,'大机'));units.push(mk(small,'小机'));
+      reason=z.area+'㎡×'+per+'='+w+'W（>45㎡）→ 大机7100W+小机'+rest+'W取'+small+'kW';}
+    return {zone:z.name||'房间',area:z.area,w:w,per:per,units:units,reason:reason,bedroom:isBedroom(z.name)};
+  });
+}
+
+function resolveEffectiveArea(f){
+  if(f.zones&&f.zones.length){var zs=f.zones.reduce(function(s,z){return s+(z.area||0);},0);
+    if(zs>0)return {value:Math.round(zs),source:'ZONE_SUM',display:'各功能区实铺面积之和（优先口径）',estimated:false};}
+  if(f.innerArea>0)return {value:f.innerArea,source:'INNER',display:'套内实际'+areaword(f.productLine)+'面积（客户填写）',estimated:false};
+  if(f.buildingArea>0&&f.efficiency>0){var v=Math.round(f.buildingArea*f.efficiency/100);return {value:v,source:'BUILDING_X_EFF',
+    display:'建筑面积 '+f.buildingArea+'㎡ × 得房率 '+f.efficiency+'% ≈ 套内 '+v+'㎡',estimated:false};}
+  if(f.buildingArea>0)return {value:Math.round(f.buildingArea*AREA_CONVERSION.buildingToTinnerDefault),source:'BUILDING_X_DEFAULT',
+    display:'建筑面积 '+f.buildingArea+'㎡ × 估算系数 '+AREA_CONVERSION.buildingToTinnerDefault+' ≈ 套内 '+Math.round(f.buildingArea*AREA_CONVERSION.buildingToTinnerDefault)+'㎡（默认估算，建议补填）',estimated:true};
+  return {value:0,source:'NONE',display:'未填写面积',estimated:false};
+}
+function selectByHeatingArea(eff,zone){
+  var tbl=HEAT_SELECT[zone];
+  if(!tbl)return {ok:false,msg:'该地区暂无演示选型数据，请手动选择主机'};
+  var hps=Object.keys(tbl).map(Number).sort(function(a,b){return a-b;});
+  for(var i=0;i<hps.length;i++){if(tbl[hps[i]]>=eff)return {ok:true,hp:hps[i],area:tbl[hps[i]],zone:zone};}
+  return {ok:false,msg:'套内面积超出选型表范围，请手动选择主机'};
+}
+// 房间名改为下拉选择（吴哥 2026-12-07 口径）；旧项目自定义名称会作为额外选项保留
+var ROOM_NAMES=['客厅','餐厅','客餐厅','主卧','南次卧','北次卧','客卧','儿童房','老人房','主卧+衣帽间','衣帽间','男孩房','女孩房','餐厅+厨房','厨房','书房','会客厅','茶室','影音室','瑜伽室','健身房','休闲厅','棋牌室','保姆房','洗衣房','卫生间'];
+function roomOptions(sel){
+  sel=sel||'';var arr=ROOM_NAMES.slice();
+  if(sel&&arr.indexOf(sel)<0)arr.unshift(sel);
+  return '<option value="">房间名</option>'+arr.map(function(n){
+    var v=String(n).replace(/"/g,'&quot;');
+    return '<option value="'+v+'"'+(sel===n?' selected':'')+'>'+v+'</option>';
+  }).join('');
+}
+function readZones(){
+  var out=[];
+  document.querySelectorAll('#zoneRows .zone-row').forEach(function(row){
+    var name=row.querySelector('.z-name').value.trim(),a=parseFloat(row.querySelector('.z-area').value)||0;
+    if(a>0)out.push({name:name||'房间',area:a});
+  });
+  return out;
+}
+function addZoneRow(name,area){
+  var box=$('zoneRows'),row=document.createElement('div');row.className='zone-row';
+  row.innerHTML='<select class="z-name">'+roomOptions(name)+'</select>'
+    +'<input type="number" class="z-area" min="1" max="1000" placeholder="面积㎡" value="'+(area||'')+'">'
+    +'<button type="button" class="btn del-zone" title="删除">×</button>';
+  box.appendChild(row);
+  row.querySelector('.z-area').addEventListener('input',function(){updateZoneSum();ensureOneBlankRow();});
+  row.querySelector('.z-name').addEventListener('change',function(){ensureOneBlankRow();refresh();});
+  row.querySelector('.del-zone').addEventListener('click',function(){row.remove();updateZoneSum();ensureOneBlankRow();refresh();});
+  updateZoneSum();
+}
+// 始终只保留一行空白输入行（与工作台页一致）
+function ensureOneBlankRow(){
+  var rows=Array.prototype.slice.call(document.querySelectorAll('#zoneRows .zone-row'));
+  var blanks=rows.filter(function(r){return !r.querySelector('.z-name').value.trim()&&!r.querySelector('.z-area').value.trim();});
+  if(blanks.length===0){addZoneRow('',null);}
+  else if(blanks.length>1){for(var i=1;i<blanks.length;i++)blanks[i].remove();}
+}
+function updateZoneSum(){
+  var zs=readZones(),sum=zs.reduce(function(s,z){return s+z.area;},0);
+  $('zoneSumHint').textContent='合计 '+sum+' ㎡'+(sum>0?'（以合计为准）':'');
+  refresh();
+}
+var steps = [
+  {name:'需求输入', kind:'表单 / 自然语言'},
+  {name:'参数抽取 → 结构化 JSON', kind:'模型'},
+  {name:'参数校验与追问', kind:'规则'},
+  {name:'分区负荷估算', kind:'确定性代码'},
+  {name:'设备选型', kind:'产品库检索'},
+  {name:'报价计算', kind:'确定性代码'},
+  {name:'方案文案生成', kind:'模型 + 模板'},
+  {name:'人工审核与留痕', kind:'工程师'},
+  {name:'输出方案初稿', kind:'文档 / PDF'}
+];
+
+function toNum(s) { return cnNum[s] ? cnNum[s] : parseInt(s,10); }
+// 项目编号：当天日期-001（例 20261201-001）
+function todayStamp(){var d=new Date();return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function $(id) { return document.getElementById(id); }
+function checkedValues(containerId) {
+  return Array.prototype.slice.call(document.querySelectorAll('#'+containerId+' input:checked')).map(function(i){return i.value;});
+}
+function getFormData() {
+  var zones = readZones();
+  var areaInput = {
+    buildingArea: parseFloat($('buildingArea').value) || 0,
+    innerArea: parseFloat($('innerArea').value) || 0,
+    efficiency: parseFloat($('efficiency').value) || 0,
+    zones: zones,
+    productLine: $('productLine').value
+  };
+  var effective = resolveEffectiveArea(areaInput);
+  return {
+    project_id: $('projectId').value.trim(),
+    city: $('city').value,
+    climate_zone: cityClimate[$('city').value] || '',
+    product_line: $('productLine').value,
+    building: {
+      building_area_sqm: areaInput.buildingArea,
+      inner_area_sqm: areaInput.innerArea,
+      efficiency_pct: areaInput.efficiency,
+      zones: zones,
+      effective_area_sqm: effective.value,
+      effective_area_source: effective.source,
+      effective_area_display: effective.display,
+      effective_area_estimated: effective.estimated,
+      area_sqm: effective.value,   // 兼容下游：一律为套内有效面积
+      type: $('projectType').value,
+      rooms: parseInt($('rooms').value,10) || 0,
+      halls: parseInt($('halls').value,10) || 0,
+      height_m: parseFloat($('height').value) || 0,
+      orientation: $('orientation').value,
+      top_floor: $('topFloor').checked,
+      west_sun: $('westSun').checked,
+      large_glazing: $('bigGlass').checked
+    },
+    systems: checkedValues('systemChips'),
+    preferred_brands: checkedValues('brandChips'),
+    notes: $('notes').value.trim()
+  };
+}
+
+function parseNL() {
+  var t = $('nlInput').value;
+  var out = {};
+  var m;
+  // 面积口径：优先分别识别「套内X平」「建筑X平/房本X平」，再用通用 X平 兜底
+  m = t.match(/套内\s*(?:实际(?:采暖|制冷)面积)?\s*(\d+(?:\.\d+)?)\s*(?:平|平米|平方米|㎡)/);
+  if (m) out.innerArea = parseFloat(m[1]);
+  m = t.match(/(?:房本|建筑)\s*(?:面积)?\s*(\d+(?:\.\d+)?)\s*(?:平|平米|平方米|㎡)/);
+  if (m) { out.area = parseFloat(m[1]); out.areaBasis = 'building'; }
+  m = t.match(/得房率\s*(\d+(?:\.\d+)?)\s*%?/);
+  if (m) out.efficiency = parseFloat(m[1]);
+  if (out.area === undefined) {
+    m = t.match(/(\d+(?:\.\d+)?)\s*(?:平|平米|平方米|㎡)/);
+    if (m) { out.area = parseFloat(m[1]); out.areaBasis = 'building'; }
+  }
+  m = t.match(/([一二两三四五六七八九十\d]+)\s*室\s*([一二两三四五六七八九十\d]+)\s*厅/);
+  if (m) { out.rooms = toNum(m[1]); out.halls = toNum(m[2]); }
+  for (var c in cityClimate) { if (t.indexOf(c) >= 0) { out.city = c; break; } }
+  m = t.match(/层高\s*(\d+(?:\.\d+)?)/);
+  if (m) out.height = parseFloat(m[1]);
+  var sys = [];
+  ['两联供','中央空调','地暖','新风','除湿','智能家居'].forEach(function(s){ if (t.indexOf(s)>=0) sys.push(s); });
+  out.systems = sys;
+  var ty = ['自建房','别墅','叠拼','跃层','平层'].filter(function(x){ return t.indexOf(x)>=0; })[0];
+  if (ty) out.type = ty;
+  out.topFloor = t.indexOf('顶层')>=0 && t.indexOf('不是顶层')<0 && t.indexOf('非顶层')<0;
+  out.westSun = t.indexOf('西晒')>=0;
+  var ori = ['南北通透','东南','西南','南','东','西','北'];
+  out.orientation = ori.filter(function(o){return t.indexOf(o)>=0;})[0] || '';
+  var brands = [];
+  ['大金','AO史密斯','百朗'].forEach(function(b){ if (t.indexOf(b)>=0) brands.push(b); });
+  out.brands = brands;
+  out.notes = t.replace(/(\d+(?:\.\d+)?)\s*(平|平米|平方米|㎡)/g,'').replace(/^[，,\s]+/,'').trim();
+  return out;
+}
+
+function applyParsed() {
+  var p = parseNL();
+  if (p.area) $('buildingArea').value = p.area;
+  if (p.innerArea) $('innerArea').value = p.innerArea;
+  if (p.efficiency) $('efficiency').value = p.efficiency;
+  if (p.rooms) $('rooms').value = p.rooms;
+  if (p.halls !== undefined) $('halls').value = p.halls;
+  if (p.city) $('city').value = p.city;
+  if (p.height) $('height').value = p.height;
+  if (p.type) $('projectType').value = p.type;
+  if (p.orientation) $('orientation').value = p.orientation;
+  $('topFloor').checked = !!p.topFloor;
+  $('westSun').checked = !!p.westSun;
+  if (p.systems.length) {
+    document.querySelectorAll('#systemChips input').forEach(function(i){ i.checked = p.systems.indexOf(i.value)>=0; });
+  }
+  if (p.brands.length) {
+    document.querySelectorAll('#brandChips input').forEach(function(i){ i.checked = p.brands.indexOf(i.value)>=0; });
+  } else {
+    document.querySelectorAll('#brandChips input').forEach(function(i){ i.checked = (i.value==='不限'); });
+  }
+  var n = p.systems.length + (p.brands.length?1:0)
+    + ['area','rooms','city','height','type','orientation'].filter(function(k){return !!p[k];}).length
+    + ((p.topFloor||p.westSun)?1:0);
+  $('parseHint').textContent = '已解析 ' + n + ' 项参数，请人工核对';
+  refresh();
+}
+
+function validate(d) {
+  var r = [];
+  function add(ok, label, msg) { r.push({ok:ok, label:label, msg:msg}); }
+  add(!!d.city, '城市与气候区', d.city ? d.climate_zone : '未选择城市');
+  add(d.building.building_area_sqm >= 20 && d.building.building_area_sqm <= 1000, '房本建筑面积', d.building.building_area_sqm + ' ㎡（20–1000 有效）');
+  add(!d.building.inner_area_sqm || (d.building.inner_area_sqm>=10 && d.building.inner_area_sqm<=1000), '套内面积', d.building.inner_area_sqm ? d.building.inner_area_sqm+' ㎡' : '留空（推算）');
+  add(!d.building.efficiency_pct || (d.building.efficiency_pct>=50 && d.building.efficiency_pct<=100), '得房率', d.building.efficiency_pct ? d.building.efficiency_pct+'%' : '留空（按74%）');
+  add(!(d.building.inner_area_sqm && d.building.building_area_sqm && d.building.inner_area_sqm>d.building.building_area_sqm), '面积口径', '套内≤建筑');
+  add(d.building.effective_area_sqm >= 20 && d.building.effective_area_sqm <= 1000, '有效'+areaword(d.product_line)+'面积', d.building.effective_area_sqm + ' ㎡');
+  add(['平层','跃层','叠拼','别墅','自建房'].indexOf(d.building.type)>=0, '项目类型', d.building.type);
+  add(d.systems.length > 0, '系统需求', d.systems.length ? d.systems.join(' / ') : '至少选择一项');
+  add(d.building.height_m >= 2.2 && d.building.height_m <= 6, '层高', d.building.height_m + ' 米');
+  add(!!d.building.orientation, '朝向', d.building.orientation || '未选择');
+  add(d.building.zones.length > 0, '各功能区面积', d.building.zones.length ? d.building.zones.reduce(function(s,z){return s+z.area;},0)+' ㎡' : '至少填一行');
+  return r;
+}
+
+function estimate(d) {
+  var b = d.building, a = b.effective_area_sqm;
+  var cf = climateHeatFactor[d.climate_zone] || 1;
+  var tf = typeFactor[b.type] || 1;
+  var corr = 1 + (b.top_floor?0.08:0) + (b.west_sun?0.06:0) + (b.large_glazing?0.05:0);
+  return {
+    cool: Math.round(a * 180 * tf * corr / 10) * 10,
+    heat: Math.round(a * 130 * cf * tf * corr / 10) * 10
+  };
+}
+
+function refresh() {
+  var d = getFormData();
+  $('innerAreaLabel').textContent = '套内实际' + areaword(d.product_line) + '面积（㎡）';
+  $('climateHint').textContent = '气候区：' + (d.climate_zone || '未选择');
+  var checks = validate(d);
+  $('checkList').innerHTML = checks.map(function(c){
+    return '<li><span class="mark '+(c.ok?'ok':'err')+'">'+(c.ok?'✓':'!')+'</span><span>'+c.label+'：'+c.msg+'</span></li>';
+  }).join('');
+  var e = estimate(d);
+  $('coolLoad').textContent = d.building.effective_area_sqm ? (e.cool/1000).toFixed(1)+' kW' : '—';
+  $('heatLoad').textContent = d.building.effective_area_sqm ? (e.heat/1000).toFixed(1)+' kW' : '—';
+  $('jsonPreview').textContent = JSON.stringify(d, null, 2);
+  var ok = checks.every(function(c){return c.ok;});
+  $('generateBtn').disabled = !ok;
+  $('genHint').textContent = ok ? '校验通过，可以生成' : '请先完成必填项校验';
+  return ok;
+}
+
+function renderResult(d) {
+  var e = estimate(d), b = d.building;
+  var a = b.effective_area_sqm;
+  var wh = b.height_m > 0 ? b.height_m : 2.8, wvol = a * wh, wtiers = [150,250,350,400,500];
+  var newWind = String(wtiers.filter(function(t){return t>=wvol-0.5;})[0] || 500); // 有效制冷面积×层高(1次/h)向上取档，超500封顶
+  var fanCount = Math.max(3, Math.ceil(a/28));
+  var plans = d.building.zones&&d.building.zones.length ? planZoneUnits(d.building.zones, d.product_line, zoneWPerSqm(d.building)) : [];
+  var fanTotal = plans.reduce(function(s,p){return s+p.units.length;},0);
+  var fanDesc, fanBasis;
+  if(plans.length){
+    fanTotal = plans.reduce(function(s,p){return s+p.units.length;},0);
+    fanDesc = plans.reduce(function(s,p){return s+p.units.reduce(function(t,u){return t+u.qty;},0);},0)+' 台（逐区）';
+    fanBasis = plans.map(function(p){return p.zone+' '+p.area+'㎡→'+p.units.length+'台('+p.units.map(function(u){return u.kw+'kW';}).join('+')+')';}).join('；');
+  }else{
+    fanDesc = fanCount+' 台';
+    fanBasis = '未填功能区，套内 '+a+'㎡ ÷ 28㎡/台 取整（降级估算）';
+  }
+  var mainDesc, hydroRow = '';
+  var series = pickAutoSeries({ productLine: d.product_line, buildingArea: b.building_area_sqm, city: d.city });
+  if (d.product_line === 'heating') {
+    if (series === 'B') {
+      var bp = pickBHeatPump(e.cool);
+      mainDesc = hpName(bp) + '（¥' + bp.price.toLocaleString('zh-CN') + '，套内制冷 ' + (e.cool/910).toFixed(1) + 'kW×1.1 → ' + bp.kw + 'kW）· ' + seriesName('B') + '（建筑面积≤160㎡）';
+      var bmod = pickHydroModule(bp.hp);
+      hydroRow = '<tr><td>水地暖模块</td><td>' + hydroName(bmod) + '（¥' + bmod.price.toLocaleString('zh-CN') + '）</td><td>外机约 ' + bp.hp + 'HP → 模块 ' + bmod.hp + 'HP（无同功率取临近小档）</td></tr>';
+    } else {
+      var sel = selectByHeatingArea(a, CITY_ZONE[d.city]);
+      if(sel.ok){var hp=defaultHeatPump(sel.hp,'heating');mainDesc=hpName(hp)+'（¥'+hp.price.toLocaleString('zh-CN')+'，最大采暖 '+sel.area+'㎡）· '+seriesName('U')+'（建筑面积>160㎡）';
+        var umod = pickHydroModule(sel.hp);
+        hydroRow = '<tr><td>水地暖模块</td><td>' + hydroName(umod) + '（¥' + umod.price.toLocaleString('zh-CN') + '）</td><td>外机 ' + sel.hp + 'HP → 模块 ' + umod.hp + 'HP（无同功率取临近小档）</td></tr>';
+      }
+      else mainDesc = sel.msg+'（需手动选型）';
+    }
+  } else {
+    // 多联机外机（吴哥定义）：室内机总制冷量 ÷ 超配系数 → 向上取临近大档
+    var indoorKwSum=0, indoorCnt=0;
+    if (plans.length) plans.forEach(function(p){p.units.forEach(function(u){indoorKwSum+=u.kw*u.qty;indoorCnt+=u.qty;});});
+    if (indoorKwSum) {
+      var pv = pickVrfOutdoorByIndoor(indoorKwSum, indoorCnt, series);
+      mainDesc = hpName(pv.unit) + '（¥' + pv.unit.price.toLocaleString('zh-CN') + '，室内机总制冷 ' + indoorKwSum.toFixed(1) + 'kW ÷ ' + pv.rate + ' = ' + pv.need.toFixed(2) + 'kW → 向上取 ' + outdoorKw(pv.unit).toFixed(1) + 'kW）· ' + seriesName(series);
+    } else {
+      var fallback = series === 'B' ? pickBHeatPump(e.cool) : (HP_VRF.filter(function(p){return outdoorKw(p)>=e.cool/1000*1.1;})[0]||HP_VRF[0]);
+      mainDesc = hpName(fallback) + '（未填功能区，按套内制冷 ' + (e.cool/1000).toFixed(1) + 'kW 估算，降级）· ' + seriesName(series);
+    }
+  }
+  // 安装费口径（与工作台页一致）：固定单价×台数，展示「安装费含辅材」合并价
+  // 多联机只算室内机（外机不计）；两联供外机也算一台（室内机+室外机）
+  var installDesc;
+  if (d.product_line === 'vrf') {
+    var merged = installMerged('vrf', b.type);
+    installDesc = '安装费含辅材约 ' + (fanTotal * merged).toLocaleString('zh-CN') + ' 元（室内机 ' + fanTotal + ' 台 × ¥' + merged + '/台·' + b.type + '，外机不计）';
+  } else {
+    var mRate = installMerged('heating', b.type), mQty = fanTotal + 1;
+    installDesc = '安装费含辅材约 ' + (mQty * mRate).toLocaleString('zh-CN') + ' 元（室内机 ' + fanTotal + ' 台 + 室外机 1 台 = ' + mQty + ' 台 × ¥' + mRate + '/台·' + b.type + '）';
+  }
+  var html = ''
+    + '<div class="output-card"><h3>① 分区负荷估算<span class="demo-flag">真实产品库·需复核</span></h3>'
+    + '<table class="out-table"><tr><th>项目</th><th>结果</th><th>依据</th></tr>'
+    + '<tr><td>房本建筑面积</td><td>'+b.building_area_sqm+' ㎡</td><td>用户输入（仅参考）</td></tr>'
+    + '<tr><td><b>有效'+areaword(d.product_line)+'面积（套内）</b></td><td><b>'+a+' ㎡</b></td><td>'+b.effective_area_display+(b.effective_area_estimated?'（估算）':'')+'</td></tr>'
+    + '<tr><td>估算制冷负荷</td><td>'+(e.cool/1000).toFixed(1)+' kW</td><td>套内面积 × 180 W/㎡ × 类型/修正系数</td></tr>'
+    + '<tr><td>估算制热负荷</td><td>'+(e.heat/1000).toFixed(1)+' kW</td><td>套内面积 × 130 W/㎡ × '+d.climate_zone+'修正</td></tr>'
+    + '<tr><td>修正项</td><td>'+((b.top_floor?'顶层 ':'')+(b.west_sun?'西晒 ':'')+(b.large_glazing?'大面积玻璃':'')||'无')+'</td><td>总负荷按百分比修正；末端选型指标 '+zoneWPerSqm(b)+' W/㎡（基准180'+(b.top_floor?' + 顶层20':'')+(b.west_sun?' + 西晒10':'')+(b.large_glazing?' + 大玻璃15':'')+'）</td></tr>'
+    + '</table></div>'
+    + '<div class="output-card"><h3>② 设备选型清单<span class="demo-flag">真实产品库·示例价</span></h3>'
+    + '<table class="out-table"><tr><th>品类</th><th>建议配置</th><th>说明</th></tr>'
+    + '<tr><td>主机</td><td>'+mainDesc+'</td><td>'+(d.product_line==='heating'?(series==='B'?'按套内制冷负荷取B+容量档':'按套内面积×地区查表'):'按室内机总制冷量÷超配系数取档')+'</td></tr>'
+    + hydroRow
+    + '<tr><td>末端</td><td>'+fanDesc+(plans.length?'（各区功率档）':'')+'</td><td>'+(plans.length?fanBasis+'；规则：≤45㎡一台，>45㎡一大7100W一小向上取档，客餐厅连通合并面积统一配，卧室单独配':'套内 '+a+'㎡ ÷ 28㎡/台 取整')+'</td></tr>'
+    + '<tr><td>新风</td><td>全热交换器 '+newWind+' m³/h</td><td>有效制冷面积×层高(1次/h)向上取档（150/250/350/400/500）</td></tr>'
+    + '</table></div>'
+    + '<div class="output-card"><h3>③ 报价口径<span class="demo-flag">真实产品库示例价·需工程复核</span></h3>'
+    + '<p style="margin:0;font-size:13px">设备按真实产品库 C 价选型 ／ '+installDesc+' ／ <strong style="font-weight:500">合计见工作台报价明细（精确到元）</strong></p></div>'
+    + '<div class="output-card"><h3>④ 待人工确认项</h3><ul class="confirm">'
+    + '<li>小区电力容量与外网接入条件是否满足主机功率</li>'
+    + '<li>设备平台尺寸、承重与噪音限制（需现场实测）</li>'
+    + '<li>装修进度与隐蔽工程配合节点</li>'
+    + '<li>最终负荷复核、施工图与合同报价须由资深工程师签字</li>'
+    + '</ul></div>';
+  return html;
+}
+
+function runDemo(d) {
+  $('outputSection').style.display = '';
+  $('stepList').innerHTML = steps.map(function(s,i){
+    return '<li data-i="'+i+'"><span class="num">'+i+'</span><span>'+s.name+'</span><span class="kind">'+s.kind+'</span></li>';
+  }).join('');
+  $('resultArea').innerHTML = '';
+  $('generateBtn').disabled = true;
+  $('genHint').textContent = '生成中…';
+  var i = 0;
+  var timer = setInterval(function(){
+    var items = document.querySelectorAll('#stepList li');
+    if (i > 0) items[i-1].className = 'done';
+    if (i < steps.length) {
+      items[i].className = 'active';
+      i++;
+    } else {
+      clearInterval(timer);
+      $('resultArea').innerHTML = renderResult(d);
+      $('generateBtn').disabled = false;
+      $('genHint').textContent = '校验通过，可以生成';
+    }
+  }, 320);
+}
+
+$('city').addEventListener('change', refresh);
+$('addZoneBtn').addEventListener('click', function(){ addZoneRow('',null); });
+['buildingArea','innerArea','efficiency','productLine','projectType','rooms','halls','height','orientation','topFloor','westSun','bigGlass','notes'].forEach(function(id){
+  $(id).addEventListener('input', refresh);
+});
+document.querySelectorAll('#systemChips input, #brandChips input').forEach(function(i){
+  i.addEventListener('change', refresh);
+});
+$('parseBtn').addEventListener('click', applyParsed);
+$('clearBtn').addEventListener('click', function(){
+  $('nlInput').value = ''; $('parseHint').textContent = '';
+});
+$('generateBtn').addEventListener('click', function(){
+  var d = getFormData();
+  if (!validate(d).every(function(c){return c.ok;})) return;
+  if (CONFIG.apiEndpoint && !CONFIG.demoMode) {
+    fetch(CONFIG.apiEndpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)})
+      .then(function(r){return r.json();})
+      .then(function(res){ $('resultArea').innerHTML = '<div class="output-card"><pre>'+JSON.stringify(res,null,2)+'</pre></div>'; })
+      .catch(function(err){ $('genHint').textContent = '接口调用失败：'+err.message; });
+  } else {
+    runDemo(d);
+  }
+});
+
+if(!$('projectId').value)$('projectId').value=todayStamp()+'-001';
+addZoneRow('',null);
+refresh();
+</script>
+</body>
+</html>

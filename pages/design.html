@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>暖通行业 FDE 作品方案 · 方案与报价初稿生成 Agent</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 48px 24px 80px;
+    background: #f6f7f9;
+    color: #1f2937;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 15px; line-height: 1.75;
+  }
+  .page { max-width: 900px; margin: 0 auto; }
+  header { margin-bottom: 36px; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; color: #0f6e56; font-weight: 500; margin-bottom: 10px; }
+  h1 { font-size: 28px; line-height: 1.35; margin: 0 0 12px; font-weight: 500; color: #102a43; }
+  .lead { font-size: 16px; color: #4b5563; margin: 0 0 16px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #e8f3ef; color: #0f6e56; border: 1px solid #cfe8df; }
+  section { margin: 0 0 32px; }
+  h2 { font-size: 19px; font-weight: 500; color: #102a43; margin: 0 0 16px; padding-left: 12px; border-left: 3px solid #0f6e56; }
+  h3 { font-size: 15px; font-weight: 500; color: #1f2937; margin: 20px 0 8px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px 24px; }
+  .card + .card { margin-top: 12px; }
+  p { margin: 0 0 12px; }
+  .muted { color: #6b7280; font-size: 13px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th { background: #f3f4f6; text-align: left; font-weight: 500; color: #374151; padding: 10px 14px; border-bottom: 1px solid #e5e7eb; }
+  td { padding: 10px 14px; border-bottom: 1px solid #eef0f2; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .star { color: #0f6e56; letter-spacing: 1px; }
+  .pick { background: #f0f9f5; }
+  .note { background: #fff8e8; border: 1px solid #f2dfb0; border-radius: 10px; padding: 14px 18px; font-size: 13px; color: #78500c; }
+  .note strong { font-weight: 500; }
+  .io { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .io > div { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px 20px; }
+  .io h3 { margin-top: 0; }
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before { content: ""; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; background: #dfe5e8; }
+  .week { position: relative; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  .week::before { content: ""; position: absolute; left: -27px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #0f6e56; }
+  .week h3 { margin: 0 0 4px; color: #0f6e56; }
+  .out { font-size: 13px; color: #4b5563; background: #f7f9fa; border-radius: 6px; padding: 8px 12px; margin-top: 8px; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding-left: 26px; position: relative; }
+  .checklist li::before { content: ""; position: absolute; left: 0; top: 9px; width: 12px; height: 12px; border: 1.5px solid #0f6e56; border-radius: 3px; }
+  .quote { background: #fff; border: 1px solid #e5e7eb; border-left: 3px solid #185fa5; border-radius: 10px; padding: 18px 22px; color: #374151; }
+  .quote p:last-child { margin-bottom: 0; }
+  .legend { display: flex; gap: 18px; font-size: 12px; color: #6b7280; margin: 0 0 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; }
+  @media (max-width: 680px) { .io { grid-template-columns: 1fr; } body { padding: 24px 14px 60px; } h1 { font-size: 23px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="eyebrow">作品集项目设计 · 可直接开工</div>
+  <h1>暖通行业 FDE 作品方案<br>方案与报价初稿生成 Agent</h1>
+  <p class="lead">客户说一句「120 平，三室两厅，预算 8 万，想要两联供 + 新风」，10 分钟后交付一份带负荷估算、设备选型、报价区间和待确认项的方案初稿。</p>
+  <div class="tags">
+    <span class="tag">行业 FDE 内生路径</span>
+    <span class="tag">真实业务场景</span>
+    <span class="tag">四周可完成</span>
+    <span class="tag">作品即内容</span>
+  </div>
+</header>
+
+<section>
+  <h2>01 · 为什么选这个场景</h2>
+  <p>作品选型的唯一标准是：<strong>数据拿得到、价值算得清、闭环跑得完、一眼看得懂</strong>。四个候选场景按这四条打分：</p>
+  <table>
+    <tr><th style="width:30%">候选场景</th><th>数据可得</th><th>价值可量化</th><th>闭环完整</th><th>展示效果</th><th style="width:18%">结论</th></tr>
+    <tr class="pick"><td><strong>方案与报价初稿生成</strong></td><td class="star">★★★★★</td><td class="star">★★★★★</td><td class="star">★★★★★</td><td class="star">★★★★★</td><td><strong>主作品</strong></td></tr>
+    <tr><td>售后知识库问答</td><td class="star">★★★★</td><td class="star">★★★</td><td class="star">★★★</td><td class="star">★★★</td><td>轻量备选</td></tr>
+    <tr><td>渠道线索判读分发</td><td class="star">★★★</td><td class="star">★★★★</td><td class="star">★★★</td><td class="star">★★★</td><td>依赖外部权限</td></tr>
+    <tr><td>CAD 图纸核量查漏</td><td class="star">★★</td><td class="star">★★★★★</td><td class="star">★★</td><td class="star">★★★</td><td>留到后期</td></tr>
+  </table>
+  <p style="margin-top:14px">主作品胜出的原因很直接：这是你十年最深的领域，历史方案、产品样本、选型规则都在你脑子里和公司电脑里；新人出一份合格初稿要 1–2 小时、老手也要翻样本核参数，痛点能量化；而且「一句话进、一份方案出」的演示效果极强，天然适合拍成短视频。</p>
+</section>
+
+<section>
+  <h2>02 · 这个系统要解决什么问题</h2>
+  <div class="io">
+    <div>
+      <h3>用户与痛点</h3>
+      <p><strong>角色：</strong>经销商新人、设计师、渠道销售。</p>
+      <p><strong>现状：</strong>拿到客户需求后翻产品样本、开 Excel、凭经验配方案，一份合格初稿 1–2 小时，新人 3 小时还容易漏项；选型规则散在几个老工程师脑子里，带教成本高。</p>
+      <p><strong>目标：</strong>把资深工程师的选型逻辑沉淀成可复用系统，新人输入需求即可拿到可交付客户的方案初稿，工程师只做复核。</p>
+    </div>
+    <div>
+      <h3>输入 / 输出边界</h3>
+      <p><strong>输入：</strong>建筑面积、户型、层高、所在城市（气候区）、朝向、预算、偏好品牌、特殊需求（地暖 / 新风 / 除湿 / 泳池等）。</p>
+      <p><strong>输出五件套：</strong>① 分区负荷估算表；② 设备选型清单（主机 + 末端 + 新风，型号必须来自产品库）；③ 系统方案说明 300–500 字；④ 报价区间与假设条件；⑤ <strong>待人工确认项清单</strong>。</p>
+    </div>
+  </div>
+  <div class="note" style="margin-top:12px"><strong>边界要写死：</strong>只出方案初稿，不出施工图、不出合同报价、不做最终负荷复核。责任边界写进系统首页，既是专业表现，也是自我保护。</div>
+</section>
+
+<section>
+  <h2>03 · 技术架构：确定性归代码，理解归模型</h2>
+  <p>这是整个作品最值钱的设计决策，也是区分「FDE」和「会用 AI 的人」的分水岭：<strong>负荷估算、选型检索、报价计算绝不让大模型自由发挥</strong>，它们必须是可追溯的确定性代码；大模型只负责参数抽取、解释和文案排版。</p>
+  <div class="legend">
+    <span><i class="dot" style="background:#e6f1fb;border:1px solid #185fa5"></i>模型负责</span>
+    <span><i class="dot" style="background:#e1f5ee;border:1px solid #0f6e56"></i>代码负责</span>
+    <span><i class="dot" style="background:#f1efe8;border:1px solid #888780"></i>规则 / 输入</span>
+    <span><i class="dot" style="background:#faecdd;border:1px solid #ba7517"></i>人工把关</span>
+  </div>
+  <svg viewBox="0 0 860 566" role="img" xmlns="http://www.w3.org/2000/svg">
+    <title>方案与报价初稿生成 Agent 的技术流程图</title>
+    <desc>从需求输入到参数抽取、校验、负荷估算、设备选型、报价计算、文案生成、人工审核，最终输出方案初稿，并由评测集回流反馈。</desc>
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <g font-family="system-ui, sans-serif">
+      <rect x="230" y="16" width="400" height="44" rx="8" fill="#f1efe8" stroke="#888780" stroke-width="0.5"/>
+      <text x="248" y="38" dominant-baseline="central" font-size="14" fill="#444441">1 · 需求输入</text>
+      <text x="612" y="38" text-anchor="end" dominant-baseline="central" font-size="11" fill="#5f5e5a">表单 / 自然语言</text>
+      <path d="M430 60 L430 68" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="230" y="70" width="400" height="44" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+      <text x="248" y="92" dominant-baseline="central" font-size="14" fill="#0c447c">2 · 参数抽取 → 结构化 JSON</text>
+      <text x="612" y="92" text-anchor="end" dominant-baseline="central" font-size="11" fill="#185fa5">大模型</text>
+      <path d="M430 114 L430 122" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="230" y="124" width="400" height="44" rx="8" fill="#f1efe8" stroke="#888780" stroke-width="0.5"/>
+      <text x="248" y="146" dominant-baseline="central" font-size="14" fill="#444441">3 · 参数校验与追问</text>
+      <text x="612" y="146" text-anchor="end" dominant-baseline="central" font-size="11" fill="#5f5e5a">规则 + 必填项检查</text>
+      <path d="M430 168 L430 176" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="230" y="178" width="400" height="44" rx="8" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+      <text x="248" y="200" dominant-baseline="central" font-size="14" fill="#085041">4 · 分区负荷估算</text>
+      <text x="612" y="200" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0f6e56">确定性公式</text>
+      <path d="M430 222 L430 230" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="230" y="232" width="400" height="44" rx="8" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+      <text x="248" y="254" dominant-baseline="central" font-size="14" fill="#085041">5 · 设备选型</text>
+      <text x="612" y="254" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0f6e56">结构化产品库检索</text>
+      <path d="M430 276 L430 284" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="230" y="286" width="400" height="44" rx="8" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+      <text x="248" y="308" dominant-baseline="central" font-size="14" fill="#085041">6 · 报价计算</text>
+      <text x="612" y="308" text-anchor="end" dominant-baseline="central" font-size="11" fill="#0f6e56">价格库 + 规则</text>
+      <path d="M430 330 L430 338" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="230" y="340" width="400" height="44" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+      <text x="248" y="362" dominant-baseline="central" font-size="14" fill="#0c447c">7 · 方案文案生成</text>
+      <text x="612" y="362" text-anchor="end" dominant-baseline="central" font-size="11" fill="#185fa5">模型 + 固定模板</text>
+      <path d="M430 384 L430 392" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="230" y="394" width="400" height="44" rx="8" fill="#faecdd" stroke="#ba7517" stroke-width="0.5"/>
+      <text x="248" y="416" dominant-baseline="central" font-size="14" fill="#633806">8 · 人工审核与留痕</text>
+      <text x="612" y="416" text-anchor="end" dominant-baseline="central" font-size="11" fill="#854f0b">工程师复核关键参数</text>
+      <path d="M430 438 L430 446" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="230" y="448" width="400" height="44" rx="8" fill="#185fa5" stroke="#185fa5" stroke-width="0.5"/>
+      <text x="248" y="470" dominant-baseline="central" font-size="14" fill="#ffffff">9 · 输出方案初稿</text>
+      <text x="612" y="470" text-anchor="end" dominant-baseline="central" font-size="11" fill="#e6f1fb">文档 / PDF</text>
+
+      <rect x="30" y="232" width="150" height="100" rx="10" fill="#f7f9fa" stroke="#cbd5e1" stroke-width="0.5"/>
+      <text x="105" y="262" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#334155">知识库支撑</text>
+      <text x="105" y="284" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#64748b">产品样本 · 历史方案</text>
+      <text x="105" y="304" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#64748b">选型规则表</text>
+      <path d="M180 282 L226 282" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+
+      <rect x="670" y="394" width="160" height="100" rx="10" fill="#f7f9fa" stroke="#cbd5e1" stroke-width="0.5"/>
+      <text x="750" y="424" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#334155">评测集回流</text>
+      <text x="750" y="446" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#64748b">30 个历史项目</text>
+      <text x="750" y="466" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#64748b">工程师修改记录</text>
+      <path d="M750 394 L750 360 L636 360" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+
+      <text x="430" y="526" text-anchor="middle" font-size="11" fill="#9ca3af">实线为主流程，虚线为知识支撑与反馈回流 · 所有计算过程可展开查看，不做黑盒</text>
+    </g>
+  </svg>
+  <h3>工具选型（起步够用，别过度工程）</h3>
+  <ul>
+    <li><strong>编排层：</strong>扣子 / Dify / n8n 三选一先把流程跑通，别一上来写 LangGraph。</li>
+    <li><strong>产品库：</strong>Excel 或轻量数据库，字段固定：品牌、品类、型号、额定能力、适配面积、价格、供货周期。型号必须从库里取，杜绝幻觉。</li>
+    <li><strong>确定性内核：</strong>Python + FastAPI 封三个接口——负荷估算、选型检索、报价计算，各配单元测试。</li>
+    <li><strong>知识库：</strong>产品样本 PDF + 历史方案 + 你口述的选型规则（录音转文字即可），切片入库。</li>
+    <li><strong>输出：</strong>固定模板生成 Markdown → 转 PDF，排版风格用松霖现有方案模板。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>04 · 评测：用数据说话，不用形容词</h2>
+  <p>从公司历史项目里挑 <strong>30 个脱敏案例</strong>作为评测集：10 个标准住宅（90–140㎡）、10 个别墅 / 大平层（200–400㎡）、10 个特殊场景（西晒、顶层、特殊洁净需求等）。金标准用当年资深工程师的终稿。</p>
+  <table>
+    <tr><th style="width:24%">指标</th><th>定义</th><th style="width:20%">目标值</th></tr>
+    <tr><td>选型命中率</td><td>主机型号与工程师终稿一致的比例</td><td>≥ 80%</td></tr>
+    <tr><td>报价偏差</td><td>系统报价与终稿总价的相对误差</td><td>≤ 5%</td></tr>
+    <tr><td>幻觉率</td><td>输出不存在的型号或错误参数的次数</td><td>严格为 0%</td></tr>
+    <tr><td>初稿耗时</td><td>输入完成到初稿输出的中位时间</td><td>≤ 10 分钟</td></tr>
+    <tr><td>人工修改率</td><td>工程师需要改动的字段占比</td><td>≤ 20%</td></tr>
+  </table>
+  <div class="note" style="margin-top:12px"><strong>重要：</strong>上表是目标值，不是已实现结果。跑完评测后必须把真实数字填进去再写简历、再面试。真实的 72% 远比编造的 82% 更有说服力——FDE 面试官一眼就能看出哪些数字是跑出来的。</div>
+</section>
+
+<section>
+  <h2>05 · 四周实施路线</h2>
+  <div class="timeline">
+    <div class="week">
+      <h3>第 1 周 · 场景定义与数据整理</h3>
+      <p>挑 20–30 份历史方案脱敏；把主机 / 末端 / 新风各 10–20 个常用型号结构化成产品库；找公司老工程师做一次 60 分钟选型规则访谈，录音转文字。写《需求澄清与场景定义文档》。</p>
+      <div class="out">产出：需求澄清文档（2 页）+ 脱敏产品库表格</div>
+    </div>
+    <div class="week">
+      <h3>第 2 周 · 确定性内核</h3>
+      <p>把负荷估算、选型检索、报价计算写成三个 Python 函数，用 FastAPI 封装；拿 5 个历史案例做单元测试，确保公式和规则可靠。这一步不碰大模型。</p>
+      <div class="out">产出：可运行的内核 + 单元测试 + 架构说明</div>
+    </div>
+    <div class="week">
+      <h3>第 3 周 · Agent 编排与界面</h3>
+      <p>用扣子 / Dify 串起九步流程；做一个简单表单页收集需求；接入知识库；加上人工审核节点和日志留痕（谁、什么时候、改了什么）。</p>
+      <div class="out">产出：可演示的端到端系统 + 3 分钟演示录屏</div>
+    </div>
+    <div class="week">
+      <h3>第 4 周 · 评测、试点与复盘</h3>
+      <p>跑 30 个案例评测并出报告；找 2–3 个经销商新人试用一周，收集反馈迭代一轮；写上线复盘与移交文档；同步拍 3 条短视频。</p>
+      <div class="out">产出：评测报告 + 移交文档 + 复盘文章 + 3 条短视频</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>06 · 作品包清单（面试能直接拿出来的六件）</h2>
+  <ul class="checklist">
+    <li><strong>需求澄清文档</strong>——证明你会把模糊需求变成明确问题，这是 FDE 最重要的一步。</li>
+    <li><strong>可演示系统</strong>——链接或录屏，让对方亲眼看到「一句话进、方案出」。</li>
+    <li><strong>架构与选型说明</strong>——一页图 + 文字，重点解释为什么把确定性计算和大模型分开。</li>
+    <li><strong>评测报告</strong>——30 个真实案例、五个指标、失败案例分析。</li>
+    <li><strong>上线复盘与移交文档</strong>——踩了什么坑、怎么改的、新人能不能独立用，证明你做的是交付不是 Demo。</li>
+    <li><strong>3 条短视频</strong>——既是作品证据，也是你自媒体账号的内容资产，一举两得。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>07 · 风险与边界</h2>
+  <ul>
+    <li><strong>数据脱敏：</strong>客户姓名、电话、精确地址、成交价必须用编号替代，产品库价格用内部参考价。别把真实客户信息喂给任何外部模型。</li>
+    <li><strong>责任边界：</strong>系统定位是「初稿助手」，最终负荷复核、施工图、合同报价必须由持证 / 资深工程师签字确认。</li>
+    <li><strong>可追溯：</strong>所有计算过程展开可见，选型理由写清楚，绝不输出没有来路的型号和参数。</li>
+    <li><strong>不要贪多：</strong>第一版只做两联供 + 新风的标准住宅场景，别一上来覆盖全品类，闭环跑完比功能多更重要。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>08 · 面试话术（填真实数字后直接用）</h2>
+  <div class="quote">
+    <p>「我在暖通行业做了十年方案和渠道，发现一个反复出现的问题：新人出一份合格的两联供方案初稿要两小时，还容易漏项，选型规则全在几个老工程师脑子里。</p>
+    <p>我把这套规则做成了一个 Agent 系统：需求进来后由模型抽参数，负荷估算、设备选型、报价计算走确定性代码，模型只负责解释和排版，最后必须工程师复核留痕。用 30 个历史项目评测，选型命中率 ××%、报价偏差 ××%，初稿时间从两小时压到 ×× 分钟。现在公司在经销商新人培训里用它。</p>
+    <p>这个过程中我最大的体会是：AI 落地的瓶颈不是模型能力，而是能不能把行业里那些说不清的规则拆出来、变成可验证的系统。」</p>
+  </div>
+  <p class="muted" style="margin-top:8px">最后一句是关键——它把你的行业经验从「资历」重新定义成「方法论」，这正是 FDE 岗位想听的东西。</p>
+</section>
+
+<section>
+  <h2>09 · 加分动作</h2>
+  <ul>
+    <li>把脱敏后的选型规则文档开源到 GitHub（不含价格数据），可信度会显著提升。</li>
+    <li>短视频标题可以用：「做了十年暖通，我用一个 AI 助手把方案初稿从 2 小时压到 10 分钟」——求职和内容获客共用同一份素材。</li>
+    <li>找一位老工程师在项目文档里署名「业务校验」，这比任何自我评价都更能证明协作能力。</li>
+  </ul>
+</section>
+
+<footer>方案版本 v1.0 · 为吴哥定制 · 所有指标为目标值，需以实测结果替换后对外使用</footer>
+
+</div>
+</body>
+</html>
